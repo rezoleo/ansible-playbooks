@@ -50,3 +50,9 @@
   hosts: lea5
   roles:
     - lea5
+
+- name: Deploy mail server
+  hosts: mail
+  become: true
+  roles:
+    - stalwart
