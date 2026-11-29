@@ -1,0 +1,18 @@
+---
+# Git ref deployed
+lea5_version: master
+lea5_repository: https://github.com/rezoleo/lea5.git
+
+# Vault paths
+lea5_vault_path: services/lea5/production
+lea5_database_vault_path: databases
+
+# Database
+lea5_database_host: pg.rezoleo.fr
+lea5_database_name: lea5_production
+lea5_database_user: lea5
+# TODO: switch to verify-full once babar serves TLS (\o/ <- baptiste)
+lea5_database_ssl_mode: disable
+
+# Proxy allowed to reach lea5
+lea5_proxy_ip: 10.12.2.2

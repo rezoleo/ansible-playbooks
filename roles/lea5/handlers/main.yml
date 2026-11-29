@@ -1,0 +1,7 @@
+---
+- name: Restart lea5
+  ansible.builtin.systemd_service:
+    name: lea5
+    state: restarted
+    daemon_reload: true
+  become: true
