@@ -13,7 +13,6 @@ Keeps a DNS (or any service) reachable when a server goes down. Two or more serv
 
 ```yaml
 keepalived_peer_group: dns_resolvers   # inventory group with all the servers
-keepalived_auth_pass: "changeme"       # same on every server, 8 characters max, you can set it yourself or create a random password using ansible.builtin.password,the password is stocked in vault 
 keepalived_vips:
   - vip: 10.12.0.53/24                 # the shared address
     master: Joe                       # must match the inventory hostname
@@ -21,6 +20,16 @@ keepalived_vips:
 ```
 
 Each host also needs `ansible_host` in the inventory.
+
+## VRRP password
+
+The password is read from Vault, so you don't set it yourself. If it doesn't exist yet, the role generates 8 random characters, stores them in Vault, and every server uses that same value.
+
+It lives at `<keepalived_vault_mount>/<keepalived_vault_path>`, key `auth_pass`.
+
+Requirements on the machine running Ansible:
+- the `community.hashi_vault` collection and the `hvac` Python package
+- access to Vault (`VAULT_ADDR` and a token that can read and write that path)
 
 ## What you can change
 
