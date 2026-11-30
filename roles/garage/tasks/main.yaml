@@ -73,7 +73,7 @@
           protocol: tcp
           source: "{{ reverse_proxy_address }}"
           destination_port: "{{ garage_s3_port }}"
-          target: ACCErezoleo_reverse_proxy_address
+          target: rezoleo_reverse_proxy_address
         - rule_name: "Allow traffic from Equestria to admin port"
           chain: INPUT
           protocol: tcp
