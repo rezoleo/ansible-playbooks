@@ -15,4 +15,4 @@ lea5_database_user: lea5
 lea5_database_ssl_mode: disable
 
 # Proxy allowed to reach lea5
-lea5_proxy_ip: 10.12.2.2
+lea5_proxy_address: 10.12.2.2/32

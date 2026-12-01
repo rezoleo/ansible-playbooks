@@ -7,9 +7,6 @@
   run_once: true
   delegate_to: localhost
   no_log: true
-  become: false
-  vars:
-    ansible_python_interpreter: "{{ ansible_playbook_python }}"
 
 - name: Retrieve database secrets from Vault
   community.hashi_vault.vault_kv2_get:
@@ -19,9 +16,6 @@
   run_once: true
   delegate_to: localhost
   no_log: true
-  become: false
-  vars:
-    ansible_python_interpreter: "{{ ansible_playbook_python }}"
 
 - name: Install Ruby build dependencies
   ansible.builtin.apt:
@@ -39,7 +33,8 @@
 - name: Create lea5 user
   ansible.builtin.user:
     name: lea5
-    shell: /bin/bash
+    system: true
+    shell: /usr/sbin/nologin
   become: true
 
 - name: Create lea5 directory
@@ -76,6 +71,15 @@
   become: true
   become_user: lea5
 
+- name: Restrict access to storage files
+  ansible.builtin.file:
+    path: "{{ lea5_directory }}/storage"
+    state: directory
+    owner: lea5
+    group: lea5
+    mode: "0750"
+  become: true
+
 - name: Read the Ruby version
   ansible.builtin.slurp:
     src: "{{ lea5_directory }}/.ruby-version"
@@ -109,8 +113,7 @@
     cmd: bundle install
     chdir: "{{ lea5_directory }}"
   environment: "{{ lea5_command_environment }}"
-  register: lea5_bundle
-  changed_when: "'Installing' in lea5_bundle.stdout"
+  changed_when: "'Installing' in _task.result.stdout"
   notify: Restart lea5
   become: true
   become_user: lea5
@@ -143,8 +146,7 @@
     - db:prepare
     - assets:precompile
   environment: "{{ lea5_command_environment | combine(lea5_environment) }}"
-  register: lea5_rails
-  changed_when: "'migrating' in lea5_rails.stdout or 'Writing' in lea5_rails.stdout"
+  changed_when: "'migrating' in _task.result.stdout or 'Writing' in _task.result.stdout"
   no_log: true
   become: true
   become_user: lea5
@@ -188,8 +190,7 @@
 - name: Wait for lea5 to be ready
   ansible.builtin.uri:
     url: "http://127.0.0.1:{{ lea5_port }}/up"
-  register: lea5_ready
-  until: lea5_ready.status == 200
+  until: _task.result.status == 200
   retries: 30
   delay: 2
 
@@ -212,6 +213,6 @@
         - rule_name: "Allow traffic from Equestria to lea5"
           chain: INPUT
           protocol: tcp
-          source: "{{ lea5_proxy_ip }}/32"
+          source: "{{ lea5_proxy_address }}"
           destination_port: "{{ lea5_port }}"
           target: ACCEPT
