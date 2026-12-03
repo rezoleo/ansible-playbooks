@@ -72,7 +72,7 @@
         - rule_name: "Allow traffic from 10.11 subnet"
           chain: INPUT
           protocol: udp
-          source: 10.10.0.0/16
+          source: 10.11.0.0/16
           destination_port: 123
           target: ACCEPT
         - rule_name: "Allow traffic from 10.12 subnet"
