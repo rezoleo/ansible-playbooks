@@ -8,7 +8,7 @@
       when: ansible_facts['virtualization_type'] != "lxc"
     - ssh
     # - podman
-    - hestia
+    # - hestia
 
 - name: Deploy DNS resolver
   hosts: dns_resolvers
