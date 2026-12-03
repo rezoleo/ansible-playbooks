@@ -49,8 +49,8 @@
     grep -Eq '^Leap status[[:space:]]*:[[:space:]]*Normal[[:space:]]*$' <<< "$tracking" || exit 2
     exit 0
   changed_when: false
-  retries: 2
-  delay: 30
+  retries: 3
+  delay: 10
   until: _task.result.rc == 0
   become: true
   args:
