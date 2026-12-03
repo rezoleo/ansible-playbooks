@@ -22,7 +22,6 @@
 - name: Install podman
   hosts:
     - podman_vm
-    - hestia
   roles:
     - podman
 
