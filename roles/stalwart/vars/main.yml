@@ -2,10 +2,10 @@
 # Internals of the role, not meant to change per host (see defaults/main.yml for the parameters)
 
 # Bump the versions together with the checksums (sha256 of the release tarballs)
-stalwart_version: 1.2.0
-stalwart_checksum: ee79b1552acc3c89e4354405c7a716874826e4db7537a4b32c7b1677e08688c8
-stalwart_cli_version: 2.0.0
-stalwart_cli_checksum: 1cd3da6a9d7c0153a660346314e09d6e0536ab9b0440bf123a56d16d680926d2
+stalwart_version: 1.2.2
+stalwart_checksum: 2c1afc7aaf809ec940e7f6edfa17d2193ad6893efd91a76e3d5d923b366583d2
+stalwart_cli_version: 2.0.1
+stalwart_cli_checksum: e2a4eaaeeedda22333fb971cc3f98a41743aa1946fbfefd2f23c4e37fccc81de
 
 # Releases are unpacked in <stalwart_install_path>/<version> and /usr/local/bin links to the selected one
 stalwart_install_path: /opt/stalwart

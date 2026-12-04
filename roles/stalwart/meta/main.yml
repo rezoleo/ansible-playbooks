@@ -3,8 +3,8 @@
 dependencies:
   - role: vault_agent
     tags: [stalwart]
-    # Certificate renewals restart Stalwart (no-op if it is not installed yet)
+    # Certificate renewals reload Stalwart
     vault_agent_service_reload_command:
       - /bin/sh
       - -c
-      - systemctl try-restart stalwart || true
+      - systemctl try-reload-or-restart stalwart || true
