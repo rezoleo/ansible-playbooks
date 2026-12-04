@@ -10,7 +10,6 @@ keepalived_check_fall: 2
 keepalived_check_rise: 2
 
 # VRRP password. Read from Vault, generated there if missing.
-keepalived_auth_pass: ""
 keepalived_vault_mount: secret
 keepalived_vault_path: "keepalived/{{ keepalived_peer_group }}"
 
