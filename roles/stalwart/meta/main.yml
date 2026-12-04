@@ -1,0 +1,10 @@
+---
+
+dependencies:
+  - role: vault_agent
+    tags: [stalwart]
+    # Certificate renewals reload Stalwart
+    vault_agent_service_reload_command:
+      - /bin/sh
+      - -c
+      - systemctl try-reload-or-restart stalwart || true
