@@ -1,13 +1,11 @@
 # keepalived
 
-Keeps a DNS (or any service) reachable when a server goes down. Two or more servers share one virtual IP (VIP). One of them holds it. If it dies, another one takes over.
+Keepalived allows the DNS to remain reachable even if the server fails; it enables high availability between two or more DNS servers that share an IP address.
+
 
 ## How it works
 
-- Each VIP has a `master`, the server that should normally hold it.
-- The role compares each server's `inventory_hostname` with that `master`. A match makes it the master. Everyone else is a backup.
-- Servers talk to each other directly (unicast), using their `ansible_host`.
-- Optionally, a small script checks that your service still answers. If it keeps failing, the server gives up the VIP.
+A DNS server (referred to as the "master") holds a virtual IP address, which it shares with other DNS servers (they communicate directly with one another via unicast). If the master fails, the virtual IP address is transferred to another DNS server (a script monitors called health check whether the service is responding).
 
 ## What you must set
 
@@ -23,13 +21,8 @@ Each host also needs `ansible_host` in the inventory.
 
 ## VRRP password
 
-The password is read from Vault, so you don't set it yourself. If it doesn't exist yet, the role generates 8 random characters, stores them in Vault, and every server uses that same value.
-
-It lives at `<keepalived_vault_mount>/<keepalived_vault_path>`, key `auth_pass`.
-
-Requirements on the machine running Ansible:
-- the `community.hashi_vault` collection and the `hvac` Python package
-- access to Vault (`VAULT_ADDR` and a token that can read and write that path)
+DNS servers identify themselves through the VRRP password. This password is stored in Vault if it's already defined; otherwise, it's automatically generated (if it can't be found in Vault) and then stored in Vault. You just need to have access to Vault.
+(`VAULT_ADDR` and a token that can read and write that path)
 
 ## What you can change
 
