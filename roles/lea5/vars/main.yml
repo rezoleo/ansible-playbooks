@@ -1,0 +1,14 @@
+---
+lea5_directory: /opt/lea5
+lea5_rbenv_root: /home/lea5/.rbenv
+lea5_port: 3000
+
+lea5_database_url: >-
+  postgres://{{ lea5_database_user }}:{{ lea5_database_password | urlencode }}@{{ lea5_database_host }}/{{ lea5_database_name
+  }}?sslmode={{ lea5_database_ssl_mode }}
+lea5_environment: "{{ lea5_secrets | combine({'DATABASE_URL': lea5_database_url}) }}"
+
+# For the rails commands run by the role
+lea5_command_environment:
+  PATH: "{{ lea5_rbenv_root }}/shims:{{ lea5_rbenv_root }}/bin:/usr/local/bin:/usr/bin:/bin"
+  RAILS_ENV: production
