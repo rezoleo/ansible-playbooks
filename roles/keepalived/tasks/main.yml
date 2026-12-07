@@ -29,13 +29,11 @@
     engine_mount_point: "{{ keepalived_vault_mount }}"
     path: "{{ keepalived_vault_path }}"
   register:
-    keepalived_auth_pass: >-
-      (_task.result.secret | default({})).auth_pass | default('') | register_secret
+    keepalived_auth_pass: (_task.result.secret | default({})).auth_pass | default('') | register_secret
   run_once: true
   delegate_to: localhost
   no_log: true
-  failed_when: >-
-    _task.result.failed | default(false) and not ((_task.result.msg | default('') | lower) is search('missing path'))
+  failed_when: _task.result.failed | default(false) and not ((_task.result.msg | default('') | lower) is search('missing path'))
 
 - name: Generate VRRP password if missing
   community.hashi_vault.vault_kv2_write:
