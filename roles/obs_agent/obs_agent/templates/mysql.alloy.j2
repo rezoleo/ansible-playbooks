@@ -1,0 +1,6 @@
+// {{ ansible_managed }}
+// Source - https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.mysql/
+
+prometheus.exporter.mysql "production" {
+    data_source_name = "monitoring:password@tcp(127.0.0.1:3306)/"
+}

@@ -1,0 +1,7 @@
+# Configuration file version
+apiVersion: 1
+
+datasources:
+  - name: Mimir
+    type: prometheus
+    url: "http://127.0.0.1:{{ lgtm_mimir_port }}/prometheus"

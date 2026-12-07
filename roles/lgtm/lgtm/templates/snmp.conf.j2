@@ -1,0 +1,12 @@
+// {{ ansible_managed }}
+// Source - https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.snmp/
+
+prometheus.exporter.snmp "production" {
+  config_files = ["<SNMP_CONFIG_FILE_PATH>", ...]
+
+{% for service in services %}
+  target "{{ service["name"] }}" {
+    address = "{{ exporter["address"] }}"
+  }
+{% endfor%}
+}

@@ -1,0 +1,11 @@
+// {{ ansible_managed }}
+// Source - https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.syslog/
+
+loki.source.syslog "production" {
+  listener {
+    address  = "0.0.0.0:1514"
+    protocol = "tcp"
+    labels   = { job = "syslog" }
+  }
+  forward_to = [loki.write.default.receiver]
+}

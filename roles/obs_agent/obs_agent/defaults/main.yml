@@ -1,0 +1,19 @@
+---
+
+obs_agent_exporters_apt:
+  - { name: knot,       check: knot,      package: knot-exporter,                 port: 9433 }
+  - { name: nginx,      check: nginx,     package: prometheus-nginx-exporter,     port: 9113 }
+  - { name: bind,       check: bind,      package: prometheus-bind-exporter,      port: 9119 }
+  - { name: nextcloud,  check: nextcloud, package: prometheus-nextcloud-exporter, port: 9205 }
+  - { name: postfix,    check: postfix,   package: prometheus-postfix-exporter,   port: 9154 }
+
+# Already packaged in Alloy -> method: alloy
+obs_agent_exporters_alloy:
+  - { name: postgres,   check: postgresql }
+  - { name: apache,     check: apache2 }
+  - { name: mongodb,    check: mongodb }
+  - { name: mysql,      check: mariadb-server }
+  - { name: node,       check: node }
+
+obs_agent_scrape_interval: "30s"
+obs_agent_address_mimir: "10.12.2.17:9009"

@@ -1,0 +1,14 @@
+---
+# Configure alloy to scrape data on agentless devices
+
+- name: Logs | Config Alloy to scrape logs (syslog)
+  ansible.builtin.template:
+    src: syslog.alloy.j2
+    dest: /etc/alloy/syslog.alloy
+    mode: "0644"
+
+- name: Logs | Config Alloy to collect SNMP metrics
+  ansible.builtin.template:
+    src: snmp.alloy.j2
+    dest: /etc/alloy/snmp.alloy
+    mode: "0644"

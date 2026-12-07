@@ -1,0 +1,7 @@
+// {{ ansible_managed }}
+// Source - https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.file/
+
+loki.source.file "production" {
+  targets    = [{__path__ = "/var/log/*.log"}]
+  forward_to = [loki.write.default.receiver]
+}
