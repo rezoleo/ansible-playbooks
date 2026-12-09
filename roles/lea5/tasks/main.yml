@@ -17,9 +17,10 @@
   delegate_to: localhost
   no_log: true
 
-- name: Install Ruby build dependencies
+- name: Install dependencies
   ansible.builtin.apt:
     name:
+      - sudo
       - git
       - build-essential
       - libpq-dev
@@ -91,7 +92,7 @@
   ansible.builtin.command:
     cmd: "{{ lea5_rbenv_root }}/bin/rbenv install {{ lea5_ruby_version }}"
     creates: "{{ lea5_rbenv_root }}/versions/{{ lea5_ruby_version }}"
-  environment: "{{ lea5_command_environment }}"
+  environment: "{{ lea5_command_environment | combine({'TMPDIR': '/var/tmp'}) }}"
   notify: Restart lea5
   become: true
   become_user: lea5
