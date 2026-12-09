@@ -1,11 +1,11 @@
 ---
 
 obs_agent_exporters_apt:
-  - { name: knot,       check: knot,      package: knot-exporter,                 port: 9433 }
-  - { name: nginx,      check: nginx,     package: prometheus-nginx-exporter,     port: 9113 }
-  - { name: bind,       check: bind,      package: prometheus-bind-exporter,      port: 9119 }
-  - { name: nextcloud,  check: nextcloud, package: prometheus-nextcloud-exporter, port: 9205 }
-  - { name: postfix,    check: postfix,   package: prometheus-postfix-exporter,   port: 9154 }
+  - { name: knot,      check: knot,      package: knot-exporter,                 port: 9433 }
+  - { name: nginx,     check: nginx,     package: prometheus-nginx-exporter,     port: 9113 }
+  - { name: bind,      check: bind,      package: prometheus-bind-exporter,      port: 9119 }
+  - { name: nextcloud, check: nextcloud, package: prometheus-nextcloud-exporter, port: 9205 }
+  - { name: postfix,   check: postfix,   package: prometheus-postfix-exporter,   port: 9154 }
 
 # Already packaged in Alloy -> method: alloy
 obs_agent_exporters_alloy:
