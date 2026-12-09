@@ -7,6 +7,7 @@ vault_agent_service_name: vault-agent
 vault_agent_vault_bin: /usr/bin/vault
 vault_agent_config_dir: /etc/vault-agent
 vault_agent_hooks_dir: "{{ vault_agent_config_dir }}/hooks"
+vault_agent_state_directory: "/var/lib/{{ vault_agent_service_name }}"
 
 # One AppRole and one policy per host; ONE wildcard policy for every host.
 vault_agent_approle_name: "host-{{ vault_agent_fqdn }}"

@@ -2,11 +2,11 @@
 - name: Validate the service declaration
   ansible.builtin.assert:
     that:
-      - vault_agent_service_name is match('^[A-Za-z0-9_-]+$')
+      - vault_agent_service is match('^[A-Za-z0-9_-]+$')
       - vault_agent_service_certs | length > 0
       - (vault_agent_service_certs | difference(vault_agent_certs | map(attribute='name') | list)) | length == 0
     fail_msg: >-
-      vault_agent_service_name must match [A-Za-z0-9_-]+ (run-parts rule) and
+      vault_agent_service must match [A-Za-z0-9_-]+ (run-parts rule) and
       vault_agent_service_certs must only list certificates enabled on this host
     quiet: true
   tags:
@@ -29,7 +29,7 @@
     content: |
       #!/bin/sh
       {{ vault_agent_service_reload_command }}
-    dest: "{{ vault_agent_hooks_dir }}/{{ vault_agent_cert.name }}/{{ vault_agent_service_name }}"
+    dest: "{{ vault_agent_hooks_dir }}/{{ vault_agent_cert.name }}/{{ vault_agent_service }}"
     owner: root
     group: root
     mode: "0750"
@@ -47,12 +47,12 @@
   ansible.builtin.set_fact:
     vault_agent_pending_hooks: >-
       {{ vault_agent_pending_hooks | default([])
-         | union([vault_agent_hooks_dir ~ '/' ~ vault_agent_service_certs[0] ~ '/' ~ vault_agent_service_name]) }}
+         | union([vault_agent_hooks_dir ~ '/' ~ vault_agent_service_certs[0] ~ '/' ~ vault_agent_service]) }}
     vault_agent_kept_hooks: >-
       {{ vault_agent_kept_hooks | default([])
          | union(vault_agent_service_certs
                  | map('regex_replace', '^', vault_agent_hooks_dir ~ '/')
-                 | map('regex_replace', '$', '/' ~ vault_agent_service_name)
+                 | map('regex_replace', '$', '/' ~ vault_agent_service)
                  | list) }}
   when:
     - vault_agent_service_reload_command | default('') | length > 0

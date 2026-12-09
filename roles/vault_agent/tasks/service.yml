@@ -40,12 +40,12 @@
     state: started
   become: true
 
-# - name: Wait for the first certificates to be rendered
-#   ansible.builtin.wait_for:
-#     path: "{{ vault_agent_cert.dir }}/{{ vault_agent_fullchain_filename }}"
-#     timeout: "{{ vault_agent_first_render_timeout }}"
-#   become: true
-#   loop: "{{ vault_agent_certs }}"
-#   loop_control:
-#     loop_var: vault_agent_cert
-#     label: "{{ vault_agent_cert.name }}"
+- name: Wait for the first certificates to be rendered
+  ansible.builtin.wait_for:
+    path: "{{ vault_agent_cert.dir }}/{{ vault_agent_fullchain_filename }}"
+    timeout: "{{ vault_agent_first_render_timeout }}"
+  become: true
+  loop: "{{ vault_agent_certs }}"
+  loop_control:
+    loop_var: vault_agent_cert
+    label: "{{ vault_agent_cert.name }}"

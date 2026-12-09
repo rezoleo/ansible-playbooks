@@ -114,11 +114,11 @@ Any role whose service needs a private key, or must be reloaded when a certifica
 
 ```yaml
 - name: Declare nginx to vault_agent
-  ansible.builtin.include_role:
+  ansible.builtin.import_role:
     name: vault_agent
     tasks_from: register_service.yml
   vars:
-    vault_agent_service_name: nginx
+    vault_agent_service: nginx
     vault_agent_service_certs: [wildcard]
     vault_agent_service_user: www-data
     vault_agent_service_reload_command: systemctl try-reload-or-restart nginx
@@ -126,7 +126,7 @@ Any role whose service needs a private key, or must be reloaded when a certifica
 
 | Variable | Required | Meaning |
 |---|---|---|
-| `vault_agent_service_name` | yes | Name of the hook file. Only `A-Z a-z 0-9 _ -` (`run-parts` rule). |
+| `vault_agent_service` | yes | Name of the hook file. Only `A-Z a-z 0-9 _ -` (`run-parts` rule). |
 | `vault_agent_service_certs` | yes | `host`, `wildcard` or both. They must be enabled on the host, otherwise the task fails. |
 | `vault_agent_service_user` | no | User added to the group of each requested certificate, so it can read the keys. |
 | `vault_agent_service_reload_command` | no | Command run when a requested certificate changes. Without it the role only grants file access. |
@@ -134,7 +134,7 @@ Any role whose service needs a private key, or must be reloaded when a certifica
 What it does:
 
 1. Adds `vault_agent_service_user` to the groups of the requested certificates (group membership is appended, nothing else is changed).
-2. Installs `/etc/vault-agent/hooks/<cert>/<vault_agent_service_name>` for each requested certificate. The agent runs every hook of a certificate (`run-parts`) whenever that certificate is rotated; a failing hook does not stop the others.
+2. Installs `/etc/vault-agent/hooks/<cert>/<vault_agent_service>` for each requested certificate. The agent runs every hook of a certificate (`run-parts`) whenever that certificate is rotated; a failing hook does not stop the others.
 3. Registers the hook for `post_tasks.yml`, which at the end of the play **removes every hook that was not registered during that play** and **triggers each registered hook once**. A freshly added service therefore picks up its new group membership and the current certificate, once its own role has finished configuring it. These triggers are reported as unchanged.
 
 The certificate paths are available to the calling role because `vault_agent` ran earlier in the same play, so its templates can use them:
@@ -149,10 +149,10 @@ A database using only the host certificate (the `pg.example.com` name comes from
 
 ```yaml
 vars:
-  vault_agent_service_name: postgresql
+  vault_agent_service: postgresql
   vault_agent_service_certs: [host]
   vault_agent_service_user: postgres
-  vault_agent_service_reload_command: systemctl try-reload-or-restart postgresql
+  vault_agent_service_reload_command: systemctl try-restart postgresql
 ```
 
 A service reading both certificates sets `vault_agent_service_certs: [host, wildcard]`: its user gets both groups and it gets one hook file per certificate, but it is triggered only once at the end of the play.

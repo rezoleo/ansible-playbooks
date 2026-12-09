@@ -13,7 +13,7 @@ RestartSec=10
 
 StateDirectory={{ vault_agent_service_name }}
 StateDirectoryMode=0700
-Environment=HOME=/var/lib/{{ vault_agent_service_name }}
+Environment=HOME={{ vault_agent_state_directory }}
 
 # Runs as root: it has to chown keys to their group and run the reload hooks.
 # Everything else is taken away. Hooks inherit these restrictions, so they

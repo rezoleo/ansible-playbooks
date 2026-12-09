@@ -15,7 +15,7 @@
     group: root
     mode: "0755"
 
-- name: Install the CA in the system trust store
+- name: Install the CA
   ansible.builtin.copy:
     content: "{{ vault_agent_ca_chain }}\n"
     dest: "{{ vault_agent_ca_file }}"
