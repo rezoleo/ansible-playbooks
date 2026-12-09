@@ -2,11 +2,20 @@
 // Source - https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.snmp/
 
 prometheus.exporter.snmp "production" {
-  config_files = ["<SNMP_CONFIG_FILE_PATH>", ...]
+  config_files = ["snmp_modules.yml"]
 
-{% for service in services %}
-  target "{{ service["name"] }}" {
-    address = "{{ exporter["address"] }}"
-  }
+  targets = [
+{% for service in sauron_services %}
+    {
+      "name"    = "{{ service["name"] }}",
+      "address" = "{{ service["address"] }}",
+    },
 {% endfor%}
+  ]
+}
+
+// Configure a prometheus.scrape component to collect SNMP metrics.
+prometheus.scrape "production" {
+  targets    = prometheus.exporter.snmp.production.targets
+  forward_to = [ {{ sauron_sauron_address }}:{{ sauron_mimir_port }} ]
 }

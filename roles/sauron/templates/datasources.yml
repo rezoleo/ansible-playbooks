@@ -1,4 +1,6 @@
+---
 # Configuration file version
+
 apiVersion: 1
 
 datasources:

@@ -1,27 +1,5 @@
 ---
-# Install and configure the Grafana stack
-
-- name: Add Grafana repo
-  ansible.builtin.deb822_repository:
-    name: grafana
-    types: deb
-    uris: https://apt.grafana.com
-    suites: stable
-    components:
-      - main
-    # https://apt.grafana.com/gpg-full.key
-    signed_by: grafana.asc
-
-- name: Install Grafana stack
-  ansible.builtin.apt:
-    update_cache: true
-    name:
-      - grafana
-      - alloy
-      - mimir
-      - loki
-      - tempo
-    state: present
+# Configure lgtm to store data and download corresponding dashboards
 
 - name: Create a directory to store loki's config
   ansible.builtin.file:

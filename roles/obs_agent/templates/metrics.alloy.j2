@@ -38,6 +38,6 @@ prometheus.scrape "production" {
 
 prometheus.remote_write "production" {
   endpoint {
-    url = "http://{{ obs_agent_address_mimir }}/api/v1/push"
+    url = "http://{{ obs_agent_sauron_address }}:{{ obs_agent_mimir_port }}/api/v1/push"
   }
 }
