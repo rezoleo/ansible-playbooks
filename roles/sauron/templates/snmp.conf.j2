@@ -29,10 +29,5 @@ prometheus.scrape "production" {
 prometheus.remote_write "production" {
   endpoint {
     url = "http://{{ sauron_sauron_address }}:{{ sauron_mimir_port_http }}/api/v1/push"
-
-    basic_auth {
-      username = "{{ sauron_username }}"
-      password = "{{ sauron_password }}"
-    }
   }
 }

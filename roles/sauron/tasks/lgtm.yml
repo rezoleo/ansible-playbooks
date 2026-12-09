@@ -17,6 +17,15 @@
     state: directory
     mode: "0750"
 
+- name: Configure mimir
+  ansible.builtin.copy:
+    src: "mimir.config.yml"
+    dest: /etc/mimir/config.yml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Mimir
+
 - name: Configure loki
   ansible.builtin.copy:
     src: "loki.config.yml"
@@ -26,14 +35,14 @@
     mode: "0644"
   notify: Restart Loki
 
-- name: Configure mimir
+- name: Configure tempo
   ansible.builtin.copy:
-    src: "mimir.config.yml"
-    dest: /etc/mimir/config.yml
+    src: "tempo.config.yml"
+    dest: /etc/tempo/config.yml
     owner: root
     group: root
     mode: "0644"
-  notify: Restart Mimir
+  notify: Restart Tempo
 
 - name: Download dashboards
   ansible.builtin.get_url:
