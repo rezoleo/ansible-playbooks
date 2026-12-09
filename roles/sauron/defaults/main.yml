@@ -4,6 +4,10 @@ sauron_scrape_interval: "30s"
 sauron_sauron_address: "10.12.2.17"
 sauron_mimir_port: 9009
 sauron_loki_port: 3100
+sauron_mikrotik_port: 514
+sauron_unifi_port: 514
+sauron_ansible_username: "ansible"
+sauron_ansible_password: "ansible"
 
 # Source - https://grafana.com/grafana/dashboards/{{ id }}
 sauron_dashboards:
@@ -28,9 +32,13 @@ sauron_dashboards:
   - name: postgres
     id: 9628
 
-sauron_services:
+sauron_APs:
   - { name: c11, address: "10.10.2.21" }
   - { name: c23, address: "10.10.2.61" }
   - { name: c03, address: "10.10.2.12" }
   - { name: c21, address: "10.10.2.26" }
   - { name: c31, address: "10.10.2.18" }
+
+sauron_switches:
+  - { name: swa1, address: "10.10.1.11" }
+  - { name: swb1, address: "10.10.1.21" }

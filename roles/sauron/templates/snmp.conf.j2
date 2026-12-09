@@ -5,17 +5,34 @@ prometheus.exporter.snmp "production" {
   config_files = ["snmp_modules.yml"]
 
   targets = [
-{% for service in sauron_services %}
+{% for AP in sauron_APs %}
     {
-      "name"    = "{{ service["name"] }}",
-      "address" = "{{ service["address"] }}",
+      "name"    = "{{ AP["name"] }}",
+      "address" = "{{ AP["address"] }}",
     },
-{% endfor%}
+{% endfor %}
+{% for switch in sauron_switches %}
+    {
+      "name"    = "{{ switch["name"] }}",
+      "address" = "{{ switch["address"] }}",
+    },
+{% endfor %}
   ]
 }
 
 // Configure a prometheus.scrape component to collect SNMP metrics.
 prometheus.scrape "production" {
   targets    = prometheus.exporter.snmp.production.targets
-  forward_to = [ {{ sauron_sauron_address }}:{{ sauron_mimir_port }} ]
+  forward_to = [prometheus.remote_write.production.receiver]
+}
+
+prometheus.remote_write "production" {
+  endpoint {
+    url = "http://{{ sauron_sauron_address }}:{{ sauron_mimir_port }}/api/v1/push"
+
+    basic_auth {
+      username = "{{ sauron_username }}"
+      password = "{{ sauron_password }}"
+    }
+  }
 }

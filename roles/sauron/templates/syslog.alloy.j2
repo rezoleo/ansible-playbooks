@@ -2,10 +2,28 @@
 // Source - https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.syslog/
 
 loki.source.syslog "production" {
-  listener {
-    address  = "0.0.0.0:1514"
-    protocol = "tcp"
-    labels   = { job = "syslog" }
+// Source - https://manual.mikrotik.com/docs/diagnostics-monitoring-and-troubleshooting/log/
+{% for switch in sauron_switches %}
+    listener {
+      address  = "{{ switch["address"] }}:{{ sauron_mikrotik_port }}"
+      protocol = "udp"
+      labels   = { job = "syslog", name = "{{ switch["name"] }}" }
+    }
+{% endfor %}
+// Source - https://support.auvik.com/hc/en-us/articles/360048571711-How-to-configure-syslog-on-a-Ubiquiti-UniFi-controller
+{% for AP in sauron_APs %}
+    listener {
+      address  = "{{ AP["address"] }}:{{ sauron_unifi_port }}"
+      protocol = "udp"
+      labels   = { job = "syslog", name = "{{ AP["name"] }}" }
+    }
+{% endfor %}
+
+  forward_to = [loki.write.production.receiver]
+}
+
+loki.write "production" {
+  endpoint {
+    url = "http://{{ sauron_sauron_address }}:{{ sauron_loki_port }}/loki/api/v1/push"
   }
-  forward_to = [loki.write.default.receiver]
 }
