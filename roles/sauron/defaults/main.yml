@@ -32,7 +32,7 @@ sauron_dashboards:
   - name: postgres
     id: 9628
 
-sauron_APs:
+sauron_aps:
   - { name: c11, address: "10.10.2.21" }
   - { name: c23, address: "10.10.2.61" }
   - { name: c03, address: "10.10.2.12" }

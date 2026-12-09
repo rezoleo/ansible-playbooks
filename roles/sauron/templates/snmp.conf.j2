@@ -5,10 +5,10 @@ prometheus.exporter.snmp "production" {
   config_files = ["snmp_modules.yml"]
 
   targets = [
-{% for AP in sauron_APs %}
+{% for ap in sauron_aps %}
     {
-      "name"    = "{{ AP["name"] }}",
-      "address" = "{{ AP["address"] }}",
+      "name"    = "{{ ap["name"] }}",
+      "address" = "{{ ap["address"] }}",
     },
 {% endfor %}
 {% for switch in sauron_switches %}

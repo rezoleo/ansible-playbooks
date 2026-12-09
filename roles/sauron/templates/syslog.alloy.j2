@@ -11,11 +11,11 @@ loki.source.syslog "production" {
     }
 {% endfor %}
 // Source - https://support.auvik.com/hc/en-us/articles/360048571711-How-to-configure-syslog-on-a-Ubiquiti-UniFi-controller
-{% for AP in sauron_APs %}
+{% for ap in sauron_aps %}
     listener {
-      address  = "{{ AP["address"] }}:{{ sauron_unifi_port }}"
+      address  = "{{ ap["address"] }}:{{ sauron_unifi_port }}"
       protocol = "udp"
-      labels   = { job = "syslog", name = "{{ AP["name"] }}" }
+      labels   = { job = "syslog", name = "{{ ap["name"] }}" }
     }
 {% endfor %}
 
