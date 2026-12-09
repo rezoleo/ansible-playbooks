@@ -31,6 +31,7 @@
     dest: /etc/alloy/metrics.alloy
     owner: root
     group: root
+    mode: "0644"
   notify: Restart Alloy
 
 - name: Metrics | Template exporters config files
@@ -39,6 +40,7 @@
     dest: /etc/prometheus-{{ item.name }}-exporter.yml
     owner: root
     group: root
+    mode: "0644"
   loop: "{{ obs_agent_exporters_apt }}"
   loop_control:
     label: "{{ item.name }}"
@@ -51,6 +53,7 @@
     dest: /etc/alloy/{{ item.name }}.alloy
     owner: root
     group: root
+    mode: "0644"
   loop: "{{ obs_agent_exporters_alloy }}"
   loop_control:
     label: "{{ item.name }}"

@@ -64,7 +64,7 @@
     owner: root
     group: grafana
     mode: "0644"
-  loop: "{{ lgtm_dashboards }}"
+  loop: "{{ sauron_dashboards }}"
   notify: Restart Grafana
 
 - name: Configure datasources

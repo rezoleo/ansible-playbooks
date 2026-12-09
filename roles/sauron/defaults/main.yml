@@ -1,12 +1,12 @@
 ---
 
-lgtm_scrape_interval: "30s"
+sauron_scrape_interval: "30s"
 
-lgtm_mimir_port: 9009
-lgtm_loki_port: 3100
+sauron_mimir_port: 9009
+sauron_loki_port: 3100
 
-# Source - https://grafana.com/grafana/dashboards/{{ id }}
-lgtm_dashboards:
+# Source - https://grafana.com/grafana/dashboards/{{ id }}
+sauron_dashboards:
   - name: apache
     id: 3894
   - name: bind
@@ -28,7 +28,7 @@ lgtm_dashboards:
   - name: postgres
     id: 9628
 
-lgtm_services:
+sauron_services:
   - { name: c11, address: "10.10.2.21" }
   - { name: c23, address: "10.10.2.61" }
   - { name: c03, address: "10.10.2.12" }

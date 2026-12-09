@@ -2,7 +2,7 @@
 # Configure Sauron to
 
 - name: Handle actions that only concern sauron
-  ansible.builtin.include_tasks: local.yml
+  ansible.builtin.include_tasks: lgtm.yml
 
 - name: Configure alloy to scrape data from devices on which we can't install applications
-  ansible.builtin.include_tasks: remote.yml
+  ansible.builtin.include_tasks: alloy.yml

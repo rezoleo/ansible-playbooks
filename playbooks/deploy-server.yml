@@ -50,4 +50,4 @@
 - name: Configure sauron
   hosts: sauron
   roles:
-    - lgtm
+    - sauron
