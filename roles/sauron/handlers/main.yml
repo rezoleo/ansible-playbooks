@@ -13,8 +13,12 @@
     name: tempo.service
     state: restarted
 
-
 - name: Restart Grafana
   ansible.builtin.systemd_service:
     name: grafana-server.service
+    state: restarted
+
+- name: Restart Alloy
+  ansible.builtin.systemd_service:
+    name: alloy.service
     state: restarted

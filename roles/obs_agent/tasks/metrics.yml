@@ -1,23 +1,6 @@
 ---
 # Install metrics exporters
 
-- name: Metrics | Add Grafana repo
-  ansible.builtin.deb822_repository:
-    name: grafana
-    types: deb
-    uris: https://apt.grafana.com
-    suites: stable
-    components:
-      - main
-    # https://apt.grafana.com/gpg-full.key
-    signed_by: grafana.asc
-
-- name: Metrics | Install Alloy
-  ansible.builtin.apt:
-    update_cache: true
-    name: alloy
-    state: present
-
 - name: Metrics | Install exporters for installed services
   ansible.builtin.apt:
     update_cache: true
@@ -46,6 +29,7 @@
     label: "{{ item.name }}"
   when:
     - item.check in ansible_facts.packages
+  notify: Restart {{ item.name }}
 
 - name: Metrics | Template alloy config files
   ansible.builtin.template:
@@ -59,3 +43,4 @@
     label: "{{ item.name }}"
   when:
     - item.check in ansible_facts.packages
+  notify: Restart Alloy
