@@ -31,7 +31,7 @@ ruler_storage:
     dir: /etc/mimir/rules
 
 server:
-  http_listen_port: 9009
+  http_listen_port: sauron_mimir_port_http
 
 store_gateway:
   sharding_ring:

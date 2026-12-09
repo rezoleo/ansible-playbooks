@@ -20,7 +20,7 @@ prometheus.exporter.snmp "production" {
   ]
 }
 
-// Configure a prometheus.scrape component to collect SNMP metrics.
+// Configure a prometheus.scrape component to collect SNMP metrics
 prometheus.scrape "production" {
   targets    = prometheus.exporter.snmp.production.targets
   forward_to = [prometheus.remote_write.production.receiver]
@@ -28,7 +28,7 @@ prometheus.scrape "production" {
 
 prometheus.remote_write "production" {
   endpoint {
-    url = "http://{{ sauron_sauron_address }}:{{ sauron_mimir_port }}/api/v1/push"
+    url = "http://{{ sauron_sauron_address }}:{{ sauron_mimir_port_http }}/api/v1/push"
 
     basic_auth {
       username = "{{ sauron_username }}"

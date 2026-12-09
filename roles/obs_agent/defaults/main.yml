@@ -19,3 +19,4 @@ obs_agent_scrape_interval: "30s"
 obs_agent_sauron_address: "10.12.2.17"
 obs_agent_mimir_port: 9009
 obs_agent_loki_port: 3100
+obs_agent_free_port: 51893

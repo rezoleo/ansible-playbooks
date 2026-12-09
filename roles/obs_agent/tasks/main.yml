@@ -4,8 +4,8 @@
   ansible.builtin.package_facts:
     manager: auto
 
-# - name: Configure alloy to get logs
- # ansible.builtin.include_tasks: logs.yml
+- name: Configure alloy to get logs
+  ansible.builtin.include_tasks: logs.yml
 
 - name: Install metrics exporters
   ansible.builtin.include_tasks: metrics.yml
