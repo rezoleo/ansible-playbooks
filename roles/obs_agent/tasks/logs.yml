@@ -3,6 +3,6 @@
 
 - name: Logs | Configure Alloy to read logs
   ansible.builtin.template:
-    src: alloy.conf.j2
-    dest: /etc/alloy/config.alloy
+    src: syslog.alloy.j2
+    dest: /etc/alloy/syslog.alloy
     mode: "0644"
