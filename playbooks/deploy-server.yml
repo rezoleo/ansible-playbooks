@@ -56,3 +56,8 @@
   become: true
   roles:
     - nut
+
+- name: Deploy Lea5
+  hosts: lea5
+  roles:
+    - lea5
