@@ -2,9 +2,9 @@
 - name: Deploy a new server
   hosts: all
   roles:
-    - common
+    # - common
     - firewall
-    - monitoring # note that firewall is a dependency
+    # - monitoring # note that firewall is a dependency
     - ssh
 
 - name: Install ntp client
@@ -12,6 +12,7 @@
   roles:
     - role: ntp
       when: ansible_facts['virtualization_type'] != "lxc"
+    - ssh
 
 - name: Install NTP server
   hosts:
@@ -29,6 +30,21 @@
   hosts: hestia
   roles:
     - hestia
+
+- name: Deploy Nextcloud
+  hosts: nextcloud
+  roles:
+    - nextcloud
+
+- name: Deploy Nextcloud Office
+  hosts: nextcloud_office
+  roles:
+    - nextcloud_office
+
+- name: Deploy Garage
+  hosts: garage
+  roles:
+    - garage
 
 - name: Deploy DNS resolver
   hosts: dns_resolvers

@@ -1,0 +1,17 @@
+<?php
+// Official references:
+// - Nextcloud Multiple config.php files docs: https://docs.nextcloud.com/server/latest/admin_manual/configuration_server/config_sample_php_parameters.html#multiple-config-php-file
+// - Nextcloud config.sample.php: https://github.com/nextcloud/server/blob/master/config/config.sample.php
+$CONFIG = json_decode(<<<'JSON'
+{{
+  ({
+    'trusted_domains': nextcloud_trusted_domain,
+    'trusted_proxies': nextcloud_trusted_proxies,
+    'redis': {
+      'host': nextcloud_redis_host,
+      'port': nextcloud_redis_port,
+    },
+    'memcache.locking': '\\OC\\Memcache\\Redis',
+  } | combine(nextcloud_config_settings)) | to_nice_json(indent=2)
+}}
+JSON, true);
