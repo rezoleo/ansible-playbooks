@@ -1,0 +1,49 @@
+---
+
+sauron_scrape_interval: "30s"
+sauron_sauron_address: "10.12.2.17"
+
+sauron_loki_port_http: 3100
+sauron_loki_port_grpc: 9096
+sauron_mimir_port_http: 9009
+sauron_tempo_port_http: 3200
+sauron_tempo_port_grpc: 9097
+sauron_oltp_port_grpc: 4317
+sauron_bind_port: 7947
+
+sauron_mikrotik_port: 514
+sauron_unifi_port: 514
+
+# Source - https://grafana.com/grafana/dashboards/{{ id }}
+sauron_dashboards:
+  - name: apache
+    id: 3894
+  - name: bind
+    id: 1666
+  - name: knot
+    id: 14989
+  - name: mongodb
+    id: 2583
+  - name: mysql
+    id: 14057
+  - name: nextcloud
+    id: 11033
+  - name: nginx
+    id: 14900
+  - name: node
+    id: 1860
+  - name: postfix
+    id: 10013
+  - name: postgres
+    id: 9628
+
+sauron_aps:
+  - { name: c11, address: "10.10.2.21" }
+  - { name: c23, address: "10.10.2.61" }
+  - { name: c03, address: "10.10.2.12" }
+  - { name: c21, address: "10.10.2.26" }
+  - { name: c31, address: "10.10.2.18" }
+
+sauron_switches:
+  - { name: swa1, address: "10.10.1.11" }
+  - { name: swb1, address: "10.10.1.21" }

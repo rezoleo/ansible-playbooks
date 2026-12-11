@@ -1,0 +1,24 @@
+- name: Restart Mimir
+  ansible.builtin.systemd_service:
+    name: mimir.service
+    state: restarted
+
+- name: Restart Loki
+  ansible.builtin.systemd_service:
+    name: loki.service
+    state: restarted
+
+- name: Restart Tempo
+  ansible.builtin.systemd_service:
+    name: tempo.service
+    state: restarted
+
+- name: Restart Grafana
+  ansible.builtin.systemd_service:
+    name: grafana-server.service
+    state: restarted
+
+- name: Restart Alloy
+  ansible.builtin.systemd_service:
+    name: alloy.service
+    state: restarted

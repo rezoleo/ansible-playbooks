@@ -1,0 +1,10 @@
+- name: Restart Alloy
+  ansible.builtin.systemd_service:
+    name: alloy.service
+    state: restarted
+
+- name: Restart {{ item.name }}
+  ansible.builtin.systemd_service:
+    name: "{{ item.name }}.service"
+    state: restarted
+  loop: "{{ obs_agent_exporters_apt }}"

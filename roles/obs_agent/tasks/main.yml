@@ -1,0 +1,28 @@
+---
+
+- name: Gather the package facts
+  ansible.builtin.package_facts:
+    manager: auto
+
+- name: Metrics | Add Grafana repo
+  ansible.builtin.deb822_repository:
+    name: grafana
+    types: deb
+    uris: https://apt.grafana.com
+    suites: stable
+    components:
+      - main
+    # https://apt.grafana.com/gpg-full.key
+    signed_by: grafana.asc
+
+- name: Metrics | Install Alloy
+  ansible.builtin.apt:
+    update_cache: true
+    name: alloy
+    state: present
+
+- name: Configure alloy to get logs
+  ansible.builtin.include_tasks: logs.yml
+
+- name: Install metrics exporters
+  ansible.builtin.include_tasks: metrics.yml

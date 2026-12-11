@@ -1,0 +1,69 @@
+---
+# Configure lgtm to store data and download corresponding dashboards
+
+- name: Create a directory to store loki's config
+  ansible.builtin.file:
+    path: /var/lib/loki
+    owner: loki
+    group: root
+    state: directory
+    mode: "0750"
+
+- name: Create a directory to store tempo's config
+  ansible.builtin.file:
+    path: /var/lib/tempo
+    owner: loki
+    group: root
+    state: directory
+    mode: "0750"
+
+- name: Configure mimir
+  ansible.builtin.copy:
+    src: "mimir.config.yml"
+    dest: /etc/mimir/config.yml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Mimir
+
+- name: Configure loki
+  ansible.builtin.copy:
+    src: "loki.config.yml"
+    dest: /etc/loki/config.yml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Loki
+
+- name: Configure tempo
+  ansible.builtin.copy:
+    src: "tempo.config.yml"
+    dest: /etc/tempo/config.yml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Tempo
+
+- name: Download dashboards
+  ansible.builtin.get_url:
+    url: https://grafana.com/api/dashboards/{{ item.id }}/revisions/latest/download
+    dest: /etc/grafana/provisioning/dashboards/{{ item.name }}.json
+    owner: root
+    group: grafana
+    mode: "0644"
+  loop: "{{ sauron_dashboards }}"
+  notify: Restart Grafana
+
+- name: Configure datasources
+  ansible.builtin.template:
+    src: datasources.yml
+    dest: /etc/grafana/provisioning/datasources/rezoleo.yml
+    owner: root
+    group: grafana
+    mode: "0644"
+  notify: Restart Grafana
+
+- name: Stop service tempo
+  ansible.builtin.systemd_service:
+    name: tempo
+    state: stopped

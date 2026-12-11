@@ -1,0 +1,41 @@
+---
+# This file should contain Mimir's configuration.
+# https://grafana.com/docs/mimir/latest/references/configuration-parameters/
+
+multitenancy_enabled: false
+
+blocks_storage:
+  backend: filesystem
+
+compactor:
+  sharding_ring:
+    kvstore:
+      store: memberlist
+
+distributor:
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: memberlist
+
+ingester:
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: memberlist
+    replication_factor: 1
+
+ruler_storage:
+  backend: filesystem
+  filesystem:
+    dir: /etc/mimir/rules
+
+server:
+  http_listen_port: sauron_mimir_port_http
+
+store_gateway:
+  sharding_ring:
+    replication_factor: 1
+
+query_scheduler:
+  max_outstanding_requests_per_tenant: 1000

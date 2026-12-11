@@ -1,0 +1,26 @@
+// {{ ansible_managed }}
+// Source - https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.syslog/
+
+loki.source.syslog "production" {
+  listener {
+      address  = "127.0.0.1:{{ obs_agent_free_port }}"
+      protocol = "udp"
+      labels   = { job = "syslog" }
+  }
+
+  forward_to = [loki.write.production.receiver]
+}
+
+// Source - https://grafana.com/docs/grafana-cloud/send-data/logs/collect-logs-with-alloy/
+// Collecte des logs de alloy
+loki.source.journal "alloy" {
+  matches    = "_SYSTEMD_UNIT=alloy.service"
+  labels     = { job = "alloy" }
+  forward_to = [loki.write.production.receiver]
+}
+
+loki.write "production" {
+  endpoint {
+    url = "http://{{ sauron_sauron_address }}:{{ sauron_loki_port }}/loki/api/v1/push"
+  }
+}

@@ -1,0 +1,30 @@
+---
+# Install the Grafana stack and configure Sauron (local actions and remote actions)
+
+- name: Add Grafana repo
+  ansible.builtin.deb822_repository:
+    name: grafana
+    types: deb
+    uris: https://apt.grafana.com
+    suites: stable
+    components:
+      - main
+    # https://apt.grafana.com/gpg-full.key
+    signed_by: grafana.asc
+
+- name: Install Grafana stack
+  ansible.builtin.apt:
+    update_cache: true
+    name:
+      - grafana
+      - alloy
+      - mimir
+      - loki
+      - tempo
+    state: present
+
+- name: Handle actions that only concern sauron
+  ansible.builtin.include_tasks: lgtm.yml
+
+- name: Configure alloy to scrape data from devices on which we can't install applications
+  ansible.builtin.include_tasks: alloy.yml

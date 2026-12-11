@@ -6,6 +6,7 @@
     - firewall
     - monitoring # note that firewall is a dependency
     - ssh
+    - obs_agent # install and config exporters and config alloy to read logs
 
 - name: Install ntp client
   hosts: all:!ntp_server
@@ -45,3 +46,8 @@
   hosts: lea5
   roles:
     - lea5
+
+- name: Configure sauron
+  hosts: sauron
+  roles:
+    - sauron
