@@ -1,0 +1,75 @@
+- name: Install keepalived
+  ansible.builtin.apt:
+    name: keepalived
+    state: present
+  become: true
+
+- name: Create keepalived script user
+  ansible.builtin.user:
+    name: "{{ keepalived_script_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+  become: true
+  when: keepalived_check_script
+
+- name: Deploy keepalived check script
+  ansible.builtin.copy:
+    content: "{{ keepalived_check_script }}"
+    dest: "{{ keepalived_check_script_path }}"
+    owner: "{{ keepalived_script_user }}"
+    group: "{{ keepalived_script_user }}"
+    mode: '0750'
+  become: true
+  when: keepalived_check_script
+  notify: Restart keepalived
+
+- name: Retrieve keepalived VRRP password from Vault
+  community.hashi_vault.vault_kv2_get:
+    engine_mount_point: "{{ keepalived_vault_mount }}"
+    path: "{{ keepalived_vault_path }}"
+  register:
+    keepalived_auth_pass: (_task.result.secret | default({})).auth_pass | default('') | register_secret
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+  failed_when: _task.result.failed | default(false) and not ((_task.result.msg | default('') | lower) is search('missing path'))
+
+- name: Generate VRRP password if missing
+  community.hashi_vault.vault_kv2_write:
+    engine_mount_point: "{{ keepalived_vault_mount }}"
+    path: "{{ keepalived_vault_path }}"
+    data:
+      auth_pass: "{{ lookup('ansible.builtin.password', '/dev/null length=8 chars=ascii_letters,digits') | register_secret }}"
+  when: keepalived_auth_pass | length == 0
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Read the generated password back from Vault
+  community.hashi_vault.vault_kv2_get:
+    engine_mount_point: "{{ keepalived_vault_mount }}"
+    path: "{{ keepalived_vault_path }}"
+  register:
+    keepalived_auth_pass: _task.result.secret.auth_pass | register_secret
+  when: keepalived_auth_pass | length == 0
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Deploy keepalived config
+  ansible.builtin.template:
+    src: keepalived.conf.j2
+    dest: /etc/keepalived/keepalived.conf
+    owner: root
+    group: root
+    mode: '0640'
+  become: true
+  notify: Restart keepalived
+
+- name: Enable and start keepalived service
+  ansible.builtin.systemd_service:
+    name: keepalived
+    enabled: true
+    state: started
+  become: true
