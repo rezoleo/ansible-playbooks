@@ -43,26 +43,26 @@
   become_user: "{{ nextcloud_websrv_user }}"
   changed_when: true
 
-- name: Configure OIDC provider
-  ansible.builtin.command:
-    argv:
-      - php
-      - "{{ nextcloud_webroot }}/occ"
-      - --no-ansi
-      - --no-interaction
-      - user_oidc:provider
-      - "{{ nextcloud_oidc_provider_name }}"
-      - "--clientid={{ nextcloud_oidc_client_id }}"
-      - "--discoveryuri={{ nextcloud_oidc_discovery_uri }}"
-      - "--postlogouturi=https://{{ nextcloud_host }}"
-      - "--scope={{ nextcloud_oidc_scope }}"
-      - "--unique-uid={{ nextcloud_oidc_unique_uid }}"
-      - "--send-id-token-hint={{ nextcloud_oidc_send_id_token_hint }}"
-      - "--mapping-uid={{ nextcloud_oidc_mapping_uid }}"
-      - "--mapping-display-name={{ nextcloud_oidc_mapping_display_name }}"
-      - "--mapping-email={{ nextcloud_oidc_mapping_email }}"
-  when: "'user_oidc' in (nextcloud_apps | default([]))"
-  become: true
-  become_user: "{{ nextcloud_websrv_user }}"
-  no_log: true
-  changed_when: true
+# - name: Configure OIDC provider
+#   ansible.builtin.command:
+#     argv:
+#       - php
+#       - "{{ nextcloud_webroot }}/occ"
+#       - --no-ansi
+#       - --no-interaction
+#       - user_oidc:provider
+#       - "{{ nextcloud_oidc_provider_name }}"
+#       - "--clientid={{ nextcloud_oidc_client_id }}"
+#       - "--discoveryuri={{ nextcloud_oidc_discovery_uri }}"
+#       - "--postlogouturi=https://{{ nextcloud_host }}"
+#       - "--scope={{ nextcloud_oidc_scope }}"
+#       - "--unique-uid={{ nextcloud_oidc_unique_uid }}"
+#       - "--send-id-token-hint={{ nextcloud_oidc_send_id_token_hint }}"
+#       - "--mapping-uid={{ nextcloud_oidc_mapping_uid }}"
+#       - "--mapping-display-name={{ nextcloud_oidc_mapping_display_name }}"
+#       - "--mapping-email={{ nextcloud_oidc_mapping_email }}"
+#   when: "'user_oidc' in (nextcloud_apps | default([]))"
+#   become: true
+#   become_user: "{{ nextcloud_websrv_user }}"
+#   no_log: true
+#   changed_when: true

@@ -35,11 +35,10 @@
 - name: Install base Debian prerequisites
   ansible.builtin.apt:
     name:
-      - acl
       - ca-certificates
+      - cron
     state: present
     update_cache: true
-    cache_valid_time: 86400
   become: true
 
 - name: Install PHP packages
@@ -85,6 +84,15 @@
     mode: "0640"
   become: true
   no_log: true
+
+- name: Configure Nextcloud custom and Redis settings
+  ansible.builtin.template:
+    src: custom.config.php.j2
+    dest: "{{ nextcloud_webroot }}/config/custom.config.php"
+    owner: "{{ nextcloud_websrv_user }}"
+    group: "{{ nextcloud_websrv_group }}"
+    mode: "0640"
+  become: true
 
 - name: Check if Nextcloud config.php exists
   ansible.builtin.stat:

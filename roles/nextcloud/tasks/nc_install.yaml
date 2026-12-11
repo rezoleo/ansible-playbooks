@@ -8,22 +8,17 @@
   when: (not nextcloud_conf.stat.exists) or (nextcloud_configured.rc is defined and nextcloud_configured.rc != 0)
   become: true
   block:
-    - name: Set directory ownership and permissions for the data folder
+    - name: Set ownership and permissions for webroot and data folder
       ansible.builtin.file:
-        path: "{{ nextcloud_data_dir }}"
+        path: "{{ item }}"
         mode: "u=rwX,g=rX,o-rwx"
         recurse: true
         state: directory
         owner: "{{ nextcloud_websrv_user }}"
         group: "{{ nextcloud_websrv_group }}"
-
-    - name: Set temporary permissions for command line installation
-      ansible.builtin.file:
-        path: "{{ nextcloud_webroot }}"
-        state: directory
-        recurse: true
-        owner: "{{ nextcloud_websrv_user }}"
-        group: "{{ nextcloud_websrv_group }}"
+      loop:
+        - "{{ nextcloud_webroot }}"
+        - "{{ nextcloud_data_dir }}"
 
     - name: Run Nextcloud CLI installation
       block:
@@ -61,59 +56,10 @@
             state: absent
           failed_when: true
 
-- name: Set Trusted Domains
-  ansible.builtin.command:
-    cmd: "php {{ nextcloud_webroot }}/occ --no-ansi --no-interaction config:system:set trusted_domains {{ idx }} --value={{ item | quote }}"
-  loop: "{{ nextcloud_trusted_domain }}"
-  loop_control:
-    index_var: idx
-  become: true
-  become_user: "{{ nextcloud_websrv_user }}"
-  changed_when: true
-
-- name: Set Trusted Proxies
-  ansible.builtin.command:
-    cmd: "php {{ nextcloud_webroot }}/occ --no-ansi --no-interaction config:system:set trusted_proxies {{ idx }} --value={{ item | quote }}"
-  loop: "{{ nextcloud_trusted_proxies }}"
-  loop_control:
-    index_var: idx
-  become: true
-  become_user: "{{ nextcloud_websrv_user }}"
-  changed_when: true
-
-- name: Set Nextcloud settings in config.php
-  ansible.builtin.command:
-    cmd: >-
-      php {{ nextcloud_webroot }}/occ --no-ansi --no-interaction
-      config:system:set {{ item.name }}
-      --value={{ item.value | string | quote }}
-      {{ '--type=boolean' if item.value is boolean else '' }}
-  loop: "{{ nextcloud_config_settings }}"
-  become: true
-  become_user: "{{ nextcloud_websrv_user }}"
-  changed_when: true
-
-- name: Set Redis server settings in config.php
-  ansible.builtin.command:
-    cmd: >-
-      php {{ nextcloud_webroot }}/occ --no-ansi --no-interaction
-      config:system:set {{ item.name }}
-      --value={{ item.value | string | quote }}
-      {{ '--type=boolean' if item.value is boolean else '' }}
-  loop: "{{ nextcloud_redis_settings }}"
-  become: true
-  become_user: "{{ nextcloud_websrv_user }}"
-  changed_when: true
-
-- name: Configure Cron
+- name: Configure cron
   when: nextcloud_background_cron | bool
   become: true
   block:
-    - name: Install cron package
-      ansible.builtin.apt:
-        name: cron
-        state: present
-
     - name: Install Nextcloud cronjob
       ansible.builtin.cron:
         name: "Nextcloud Cronjob"
@@ -128,17 +74,3 @@
       become: true
       become_user: "{{ nextcloud_websrv_user }}"
       changed_when: true
-
-- name: Set stronger directory ownership on Nextcloud writable directories
-  ansible.builtin.file:
-    path: "{{ nextcloud_webroot }}/{{ item }}/"
-    recurse: true
-    owner: "{{ nextcloud_websrv_user }}"
-    group: "{{ nextcloud_websrv_group }}"
-    state: directory
-  loop:
-    - apps
-    - config
-    - themes
-    - updater
-  become: true

@@ -24,13 +24,3 @@
     extra_opts:
       - "--strip-components=1"
   become: true
-
-- name: Set directory ownership and permissions for webroot
-  ansible.builtin.file:
-    path: "{{ nextcloud_webroot }}"
-    mode: "u=rwX,g=rX,o-rwx"
-    recurse: true
-    state: directory
-    owner: "{{ nextcloud_websrv_user }}"
-    group: "{{ nextcloud_websrv_group }}"
-  become: true

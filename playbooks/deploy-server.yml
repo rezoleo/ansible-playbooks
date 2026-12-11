@@ -2,7 +2,7 @@
 - name: Deploy a new server
   hosts: all
   roles:
-    - common
+    # - common
     - firewall
     # - monitoring # note that firewall is a dependency
     - ssh
