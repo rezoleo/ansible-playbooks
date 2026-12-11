@@ -24,6 +24,6 @@ loki.source.syslog "production" {
 
 loki.write "production" {
   endpoint {
-    url = "http://{{ sauron_sauron_address }}:{{ sauron_loki_port }}/loki/api/v1/push"
+    url = "http://{{ sauron_sauron_address }}:{{ sauron_loki_port_http }}/loki/api/v1/push"
   }
 }

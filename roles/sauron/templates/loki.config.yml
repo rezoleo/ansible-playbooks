@@ -12,10 +12,10 @@ distributor:
 ruler_storage:
   backend: filesystem
 server:
-  http_listen_port: sauron_loki_port_http
-  grpc_listen_port: sauron_loki_port_grpc
+  http_listen_port: {{ sauron_loki_port_http }}
+  grpc_listen_port: {{ sauron_loki_port_grpc }}
 
-  log_level: debug
+  log_level: info
   grpc_server_max_concurrent_streams: 1000
 
 common:
@@ -31,7 +31,7 @@ common:
       store: memberlist
 
 memberlist:
-  bind_port: sauron_bind_port
+  bind_port: {{ sauron_bind_port }}
 
 query_range:
   results_cache:
@@ -58,4 +58,4 @@ schema_config:
 pattern_ingester:
   enabled: true
   metric_aggregation:
-    loki_address: "127.0.0.1:{{ sauron_loki_port }}"
+    loki_address: "127.0.0.1:{{ sauron_loki_port_http }}"

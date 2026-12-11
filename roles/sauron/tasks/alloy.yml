@@ -4,7 +4,7 @@
 - name: Logs | Config Alloy to scrape logs (syslog)
   ansible.builtin.template:
     src: syslog.alloy.j2
-    dest: /etc/alloy/syslog.alloy
+    dest: /etc/alloy/sauron_syslog.alloy
     mode: "0644"
   notify: Restart Alloy
 

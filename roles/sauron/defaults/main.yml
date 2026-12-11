@@ -9,8 +9,8 @@ sauron_mimir_port_http: 9009
 sauron_tempo_port_http: 3200
 sauron_tempo_port_grpc: 9097
 sauron_oltp_port_grpc: 4317
-sauron_bind_port: 7947
 
+sauron_bind_port: 7947
 sauron_mikrotik_port: 514
 sauron_unifi_port: 514
 

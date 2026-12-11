@@ -21,6 +21,6 @@ loki.source.journal "alloy" {
 
 loki.write "production" {
   endpoint {
-    url = "http://{{ sauron_sauron_address }}:{{ sauron_loki_port }}/loki/api/v1/push"
+    url = "http://{{ obs_agent_sauron_address }}:{{ obs_agent_loki_port }}/loki/api/v1/push"
   }
 }

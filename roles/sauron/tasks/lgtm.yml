@@ -27,7 +27,7 @@
   notify: Restart Mimir
 
 - name: Configure loki
-  ansible.builtin.copy:
+  ansible.builtin.template:
     src: "loki.config.yml"
     dest: /etc/loki/config.yml
     owner: root

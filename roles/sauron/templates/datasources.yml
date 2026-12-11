@@ -7,3 +7,7 @@ datasources:
   - name: Mimir
     type: prometheus
     url: "http://127.0.0.1:{{ sauron_mimir_port_http }}/prometheus"
+
+  - name: Loki
+    type: loki
+    url: "http://127.0.0.1:{{ sauron_loki_port_http }}"
