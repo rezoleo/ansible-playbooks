@@ -50,9 +50,13 @@ nextcloud_config_settings:
   overwrite.cli.url: "https://{{ nextcloud_trusted_domain | first }}"
   memcache.local: '\OC\Memcache\APCu'
   updater.release.channel: "production"
+  # disable default files
   skeletondirectory: ""
+  # hide default login form
   auth.webauthn.enabled: false
   hide_login_form: true
+  # for SSO to works (as the private ip is on a private range)
+  allow_local_remote_servers: true
 
 # Apps
 nextcloud_apps:
