@@ -17,7 +17,7 @@ dev = [
     "ansible-lint==26.11.1",
     "pre-commit==4.7.0",
     "ruff==0.17.6",
-    "ty==1.0.0",
+    "ty==1.4.0",
 ]
 
 [tool.setuptools]
