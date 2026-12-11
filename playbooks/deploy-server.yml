@@ -32,7 +32,6 @@
 
 - name: Deploy DNS resolver
   hosts: dns_resolvers
-  become: true
   vars:
     keepalived_check_script: |
         #!/bin/sh
