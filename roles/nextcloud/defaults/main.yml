@@ -15,6 +15,8 @@ nextcloud_vault_secret_path: services/nextcloud
 
 nextcloud_trusted_domain:
   - "{{ nextcloud_host }}"
+nextcloud_trusted_proxies:
+  - "{{ rezoleo_reverse_proxy_address }}"
 
 nextcloud_instance_name: "{{ nextcloud_trusted_domain | first }}"
 nextcloud_websrv_user: "www-data"

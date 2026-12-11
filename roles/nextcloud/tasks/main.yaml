@@ -128,6 +128,6 @@
         - rule_name: "Allow traffic from Equestria to port 80"
           chain: INPUT
           protocol: tcp
-          source: "{{ reverse_proxy_address }}"
+          source: "{{ rezoleo_reverse_proxy_address }}"
           destination_port: 80
           target: ACCEPT
