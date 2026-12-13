@@ -1,0 +1,4 @@
+uptime_kuma_user: kuma
+uptime_kuma_repository: https://github.com/louislam/uptime-kuma
+uptime_kuma_directory: /home/{{ uptime_kuma_user }}/app
+uptime_kuma_version: master

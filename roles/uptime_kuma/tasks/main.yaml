@@ -1,0 +1,24 @@
+---
+- name: Install Nodejs and Git
+  ansible.builtin.apt:
+    update_cache: true
+    name:
+      - nodejs
+      - git
+    state: present
+  become: true
+
+- name: Create the Uptime Kuma user
+  ansible.builtin.user:
+    name: "{{ uptime_kuma_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+  become: true
+
+- name: Clone Uptime Kuma repo
+  ansible.builtin.git:
+    repo: "{{ uptime_kuma_repository }}"
+    dest: "{{ uptime_kuma_directory }}"
+    version: "{{ uptime_kuma_version }}"
+  become: true
+  become_user: kuma
