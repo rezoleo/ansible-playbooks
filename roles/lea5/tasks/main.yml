@@ -163,6 +163,25 @@
   notify: Restart lea5
   become: true
 
+- name: Create lea5 service drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/lea5.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Configure lea5 service for this deployment
+  ansible.builtin.template:
+    src: lea5.service.conf.j2
+    dest: /etc/systemd/system/lea5.service.d/deploy.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart lea5
+  become: true
+
 - name: Enable lea5 service
   ansible.builtin.systemd:
     name: lea5

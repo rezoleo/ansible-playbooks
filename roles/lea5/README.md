@@ -1,6 +1,6 @@
 # Lea5
 
-Deploys [lea5](https://github.com/rezoleo/lea5) (https://lea5.rezoleo.fr): installs Ruby via rbenv, does the checkout in `/opt/lea5`, puts the secrets in `/etc/lea5/env` from vault, and installs `lea5.service` that is included in the repository.
+Deploys [lea5](https://github.com/rezoleo/lea5) (https://lea5.rezoleo.fr): installs Ruby via rbenv, does the checkout in `/opt/lea5`, puts the secrets in `/etc/lea5/env` from vault, and installs `lea5.service` from the repository, with a drop-in (`lea5.service.d/deploy.conf`) for the user and paths.
 
 ## Vault secrets
 

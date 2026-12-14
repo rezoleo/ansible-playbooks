@@ -1,0 +1,14 @@
+{{ ansible_managed | comment }}
+[Service]
+User=lea5
+Group=lea5
+WorkingDirectory={{ lea5_directory }}
+ExecStart=
+ExecStart={{ lea5_directory }}/bin/rails server
+Environment=PATH={{ lea5_command_environment.PATH }}
+EnvironmentFile=
+EnvironmentFile=/etc/lea5/env
+BindReadOnlyPaths=
+BindReadOnlyPaths={{ lea5_rbenv_root }}
+ReadWritePaths=
+ReadWritePaths={{ lea5_directory }}/log {{ lea5_directory }}/tmp {{ lea5_directory }}/storage
