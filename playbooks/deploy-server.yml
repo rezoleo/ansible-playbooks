@@ -12,7 +12,6 @@
   roles:
     - role: ntp
       when: ansible_facts['virtualization_type'] != "lxc"
-    - ssh
 
 - name: Install NTP server
   hosts:
