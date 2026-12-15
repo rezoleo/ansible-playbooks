@@ -1,0 +1,98 @@
+---
+# See https://euro-office.github.io/documentation/installation/debian/ for reference
+
+- name: Retrieve Nextcloud Office secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ nextcloud_office_vault_secret_path }}"
+  register:
+    nextcloud_office_db_user: _task.result.secret.postgres_username | register_secret
+    nextcloud_office_db_password: _task.result.secret.postgres_password | register_secret
+  run_once: true
+  no_log: true
+  delegate_to: localhost
+
+# The ttf-mscorefonts-installer package required by Euro-Office comes from Debian's contrib,
+# which is not enabled by default.
+
+- name: Enable the contrib component
+  ansible.builtin.deb822_repository:
+    name: debian-contrib
+    types: deb
+    uris: http://deb.debian.org/debian
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components:
+      - contrib
+  become: true
+
+- name: Install required packages
+  ansible.builtin.apt:
+    update_cache: true
+    name:
+      - postgresql
+      - python3-psycopg2
+      - redis-server
+      - rabbitmq-server
+      - nginx
+      - supervisor
+    state: present
+  become: true
+
+- name: Create the database user and database
+  become: true
+  become_user: postgres
+  block:
+    - name: Create the user for the database
+      community.postgresql.postgresql_user:
+        name: "{{ nextcloud_office_db_user }}"
+        password: "{{ nextcloud_office_db_password }}"
+
+    - name: Create the required database
+      community.postgresql.postgresql_db:
+        name: "{{ nextcloud_office_db_name }}"
+        owner: "{{ nextcloud_office_db_user }}"
+
+# apt installs non-interactively, so the EULA would otherwise be declined
+# and the fonts installation would fail.
+- name: Accept the Microsoft core fonts EULA
+  ansible.builtin.debconf:
+    name: ttf-mscorefonts-installer
+    question: msttcorefonts/accepted-mscorefonts-eula
+    vtype: select
+    value: "true"
+  become: true
+
+- name: Pre-seed the installer answers
+  ansible.builtin.debconf:
+    name: ds
+    question: "ds/{{ item.question }}"
+    vtype: "{{ item.vtype }}"
+    value: "{{ item.value }}"
+  loop:
+    - { question: db-type, vtype: select, value: postgres }
+    - { question: db-host, vtype: string, value: "{{ nextcloud_office_db_host }}" }
+    - { question: db-port, vtype: string, value: "{{ nextcloud_office_db_port | string }}" }
+    - { question: db-user, vtype: string, value: "{{ nextcloud_office_db_user }}" }
+    - { question: db-pwd, vtype: password, value: "{{ nextcloud_office_db_password }}" }
+    - { question: db-name, vtype: string, value: "{{ nextcloud_office_db_name }}" }
+  loop_control:
+    label: "{{ item.question }}"
+  no_log: "{{ item.vtype == 'password' }}"
+  become: true
+
+- name: Add the Nextcloud office repo
+  ansible.builtin.deb822_repository:
+    name: nextcloud-office
+    types: deb
+    uris: https://download.nextcloud.com/office/repo/deb
+    suites: stable
+    components: main
+    signed_by: https://download.nextcloud.com/office/repo/nextcloud-office.asc
+  become: true
+
+- name: Install the Nextcloud Office package
+  ansible.builtin.apt:
+    update_cache: true
+    name:
+      - nextcloud-office-documentserver
+    state: present
+  become: true
