@@ -21,6 +21,7 @@
 {# Logs go to journald (journalctl -u stalwart), reconcile removes the default file logger #}
 {{ {"@type": "reconcile", "object": "Tracer", "matchOn": ["@type"], "value": {"console": {"@type": "Stdout", "enable": true, "level": "info", "ansi": false}}} | to_json }}
 {{ {"@type": "update", "object": "SystemSettings", "value": {"defaultHostname": stalwart_hostname, "defaultDomainId": "#" ~ stalwart_domains[0], "defaultCertificateId": "#cert"}} | to_json }}
+{{ {"@type": "update", "object": "Search", "value": {"defaultLanguage": "fr-FR", "supportedLanguages": {"fr-FR": true, "en-US": true}}} | to_json }}
 {% set group_accounts = {} %}
 {% for g in stalwart_groups %}
 {% set aliases = {} %}

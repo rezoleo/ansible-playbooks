@@ -2,8 +2,8 @@
 # Internals of the role, not meant to change per host (see defaults/main.yml for the parameters)
 
 # Bump the versions together with the checksums (sha256 of the release tarballs)
-stalwart_version: 1.3.0
-stalwart_checksum: e5c275d312c36d213248d1c68227424a7eb4d2dc533c93e44c41913097fcdcdb
+stalwart_version: 1.3.1
+stalwart_checksum: 9a6cfd249d047ba7e0a13c9b12590beac29a44d1ae286aaf9e08ac8d4df69bb7
 stalwart_cli_version: 2.0.1
 stalwart_cli_checksum: e2a4eaaeeedda22333fb971cc3f98a41743aa1946fbfefd2f23c4e37fccc81de
 
