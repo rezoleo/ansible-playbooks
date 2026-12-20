@@ -1,7 +1,0 @@
-- name: Restart garage
-  ansible.builtin.systemd:
-    name: garage
-    state: restarted
-    enabled: true
-    daemon_reload: true
-  become: true

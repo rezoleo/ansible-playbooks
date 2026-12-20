@@ -66,6 +66,7 @@ nextcloud_apps:
   - dav_push
   - circles
   - groupfolders
+  - eurooffice
 
 nextcloud_disable_apps:
   - dashboard
