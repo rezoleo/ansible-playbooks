@@ -1,0 +1,8 @@
+# The following secrets are fetched from Vault at runtime, see tasks/main.yaml:
+# - postgres_username and postgres_password
+nextcloud_office_vault_secret_path: services/nextcloud_office
+
+# Database
+nextcloud_office_db_name: ds
+nextcloud_office_db_host: localhost
+nextcloud_office_db_port: 5432
