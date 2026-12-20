@@ -1,0 +1,9 @@
+---
+- name: Restart Nextcloud Office
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: restarted
+  loop:
+    - ds-docservice
+    - ds-converter
+  become: true

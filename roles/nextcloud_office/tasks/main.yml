@@ -99,6 +99,23 @@
     state: present
   become: true
 
+- name: Set JWT secret in Document Server config
+  ansible.builtin.replace:
+    path: /etc/nextcloud-office/documentserver/local.json
+    regexp: '("string":\s*)"[^"]*"'
+    replace: '\1"{{ nextcloud_office_jwt_token }}"'
+  no_log: true
+  notify: Restart Nextcloud Office
+  become: true
+
+- name: Allow private IP addresses in Document Server config
+  ansible.builtin.replace:
+    path: /etc/nextcloud-office/documentserver/local.json
+    regexp: '("CoAuthoring":\s*\{)(?!\s*"request-filtering-agent")'
+    replace: '\1\n      "request-filtering-agent": { "allowPrivateIPAddress": true },'
+  notify: Restart Nextcloud Office
+  become: true
+
 - name: Add firewall rules for the reverse proxy
   ansible.builtin.import_role:
     name: firewall
