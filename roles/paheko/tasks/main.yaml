@@ -1,0 +1,20 @@
+---
+- name: Install Paheko
+  ansible.builtin.import_tasks: install.yaml
+
+- name: Deploy Paheko version
+  ansible.builtin.import_tasks: upgrade.yaml
+
+- name: Add firewall rules for Paheko
+  ansible.builtin.import_role:
+    name: firewall
+    tasks_from: create_rule.yml
+  vars:
+    firewall_rules:
+      050-paheko:
+        - rule_name: "Allow traffic from Equestria to Paheko"
+          chain: INPUT
+          protocol: tcp
+          source: "{{ rezoleo_reverse_proxy_address }}"
+          destination_port: 80
+          target: ACCEPT

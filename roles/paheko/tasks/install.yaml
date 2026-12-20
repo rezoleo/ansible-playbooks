@@ -1,0 +1,38 @@
+---
+- name: Install dependencies
+  ansible.builtin.apt:
+    name:
+      - apache2
+      - libapache2-mod-php
+      - php-sqlite3
+      - php-mbstring
+      - php-intl
+      - unzip
+      - php-xml
+    state: present
+  become: true
+
+- name: Create the Paheko data directory
+  ansible.builtin.file:
+    path: "{{ paheko_data_directory }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0750"
+  become: true
+
+- name: Enable Apache rewrite module
+  community.general.apache2_module:
+    name: rewrite
+  become: true
+  notify: Restart Apache
+
+- name: Configure Apache virtual host
+  ansible.builtin.template:
+    src: paheko.conf.j2
+    dest: /etc/apache2/sites-available/000-default.conf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: Restart Apache

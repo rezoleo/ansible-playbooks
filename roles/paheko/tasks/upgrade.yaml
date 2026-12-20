@@ -1,0 +1,39 @@
+---
+- name: Download and extract Paheko
+  ansible.builtin.unarchive:
+    src: "https://fossil.kd2.org/paheko/uv/paheko-{{ paheko_version }}.zip"
+    dest: /var/www
+    remote_src: true
+    owner: www-data
+    group: www-data
+    creates: "/var/www/paheko-{{ paheko_version }}"
+  become: true
+
+- name: Configure Paheko
+  ansible.builtin.template:
+    src: config.local.php.j2
+    dest: "/var/www/paheko-{{ paheko_version }}/config.local.php"
+    owner: root
+    group: www-data
+    mode: "0640"
+  become: true
+
+- name: Get current Paheko version
+  ansible.builtin.stat:
+    path: "{{ paheko_directory }}"
+  register: paheko_current
+
+- name: Switch to latest Paheko
+  ansible.builtin.file:
+    src: "/var/www/paheko-{{ paheko_version }}"
+    path: "{{ paheko_directory }}"
+    state: link
+  become: true
+  register: paheko_switch
+  notify: Upgrade Paheko database
+
+- name: Warn about previous Paheko version
+  ansible.builtin.debug:
+    msg: "WARNING: {{ paheko_current.stat.lnk_source }} is no longer used. Remove it by hand once Paheko {{ paheko_version }} has been checked."
+  # Nothing to remove on a fresh install
+  when: paheko_switch is changed and paheko_current.stat.exists

@@ -1,0 +1,10 @@
+{{ '<?php' }}
+// {{ ansible_managed }}
+
+namespace Paheko;
+
+const DATA_ROOT = '{{ paheko_data_directory }}';
+const WWW_URI = '/';
+const WWW_URL = '{{ paheko_url }}';
+const PLUGINS_ROOT = __DIR__ . '/data/plugins';
+const ENABLE_UPGRADES = false;
