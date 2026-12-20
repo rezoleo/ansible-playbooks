@@ -8,6 +8,7 @@
 # - smtp_password and smtp_mail_address
 # - sso_id
 # - object_key and object_secret
+# - jwt_token (Nextcloud Office)
 
 # Config
 nextcloud_host: nextcloud.rezoleo.fr
@@ -113,3 +114,8 @@ nextcloud_object_host: s3.rezoleo.fr
 # The buckets are behind a reverse proxy
 nextcloud_object_port: 443
 nextcloud_object_use_ssl: "true"
+
+# Nextcloud Office (Euro-Office)
+# https://docs.nextcloud.com/server/latest/admin_manual/office/euro-office/configuration.html
+nextcloud_nextcloud_office_vault_secret_path: services/nextcloud_office
+nextcloud_nextcloud_office_url: "https://office.rezoleo.fr/"

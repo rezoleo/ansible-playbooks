@@ -15,6 +15,15 @@
   run_once: true
   delegate_to: localhost
 
+- name: Retrieve Nextcloud office secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ nextcloud_nextcloud_office_vault_secret_path }}"
+  register:
+    nextcloud_nextcloud_office_jwt_token: _task.result.secret.jwt_token | register_secret
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+
 - name: Retrieve S3 secrets from Vault
   community.hashi_vault.vault_kv2_get:
     path: "{{ nextcloud_vault_garage_path }}"
@@ -93,6 +102,16 @@
     group: "{{ nextcloud_websrv_group }}"
     mode: "0640"
   become: true
+
+- name: Configure Nextcloud Office (Euro-Office) settings
+  ansible.builtin.template:
+    src: office.config.php.j2
+    dest: "{{ nextcloud_webroot }}/config/office.config.php"
+    owner: "{{ nextcloud_websrv_user }}"
+    group: "{{ nextcloud_websrv_group }}"
+    mode: "0640"
+  become: true
+  no_log: true
 
 - name: Check if Nextcloud config.php exists
   ansible.builtin.stat:
