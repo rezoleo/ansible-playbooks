@@ -29,6 +29,7 @@
   ansible.builtin.apt:
     update_cache: true
     name:
+      - debconf-utils
       - postgresql
       - python3-psycopg2
       - redis-server
