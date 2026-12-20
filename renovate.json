@@ -21,14 +21,6 @@
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "nextcloud/server",
       "extractVersionTemplate": "^v(?<version>.*)$"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["roles/garage/defaults/main.yml"],
-      "matchStrings": ["garage_version: \"(?<currentValue>.*?)\""],
-      "datasourceTemplate": "forgejo-releases",
-      "depNameTemplate": "Deuxfleurs/garage",
-      "registryUrlTemplate": "https://git.deuxfleurs.fr"
     }
   ],
   "packageRules": [
