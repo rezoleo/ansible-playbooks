@@ -7,6 +7,7 @@
   register:
     nextcloud_office_db_user: _task.result.secret.postgres_username | register_secret
     nextcloud_office_db_password: _task.result.secret.postgres_password | register_secret
+    nextcloud_office_jwt_token: _task.result.secret.jwt_token | register_secret
   run_once: true
   no_log: true
   delegate_to: localhost
@@ -18,7 +19,7 @@
   ansible.builtin.deb822_repository:
     name: debian-contrib
     types: deb
-    uris: http://deb.debian.org/debian
+    uris: https://deb.debian.org/debian
     suites: "{{ ansible_facts['distribution_release'] }}"
     components:
       - contrib
@@ -96,3 +97,17 @@
       - nextcloud-office-documentserver
     state: present
   become: true
+
+- name: Add firewall rules for the reverse proxy
+  ansible.builtin.import_role:
+    name: firewall
+    tasks_from: create_rule.yml
+  vars:
+    firewall_rules:
+      050-proxy:
+        - rule_name: "Allow traffic from Equestria to Nextcloud Office"
+          chain: INPUT
+          protocol: tcp
+          source: "{{ rezoleo_reverse_proxy_address }}"
+          destination_port: "80"
+          target: ACCEPT

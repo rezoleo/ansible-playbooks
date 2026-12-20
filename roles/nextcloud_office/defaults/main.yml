@@ -1,5 +1,6 @@
-# The following secrets are fetched from Vault at runtime, see tasks/main.yaml:
+# The following secrets are fetched from Vault at runtime, see tasks/main.yml:
 # - postgres_username and postgres_password
+# - jwt_token
 nextcloud_office_vault_secret_path: services/nextcloud_office
 
 # Database

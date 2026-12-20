@@ -4,7 +4,7 @@
   roles:
     - common
     - firewall
-    - monitoring # note that firewall is a dependency
+    # - monitoring # note that firewall is a dependency
     - ssh
 
 - name: Install ntp client
