@@ -63,6 +63,7 @@
     value: "true"
   become: true
 
+# Configure the database during the install
 - name: Pre-seed the installer answers
   ansible.builtin.debconf:
     name: ds
@@ -99,20 +100,45 @@
     state: present
   become: true
 
-- name: Set JWT secret in Document Server config
-  ansible.builtin.replace:
-    path: /etc/nextcloud-office/documentserver/local.json
-    regexp: '("string":\s*)"[^"]*"'
-    replace: '\1"{{ nextcloud_office_jwt_token }}"'
+# Configure the server on every run
+- name: Read the Document Server config
+  ansible.builtin.slurp:
+    src: /etc/nextcloud-office/documentserver/local.json
+  register: nextcloud_office_local_json
   no_log: true
-  notify: Restart Nextcloud Office
   become: true
 
-- name: Allow private IP addresses in Document Server config
-  ansible.builtin.replace:
-    path: /etc/nextcloud-office/documentserver/local.json
-    regexp: '("CoAuthoring":\s*\{)(?!\s*"request-filtering-agent")'
-    replace: '\1\n      "request-filtering-agent": { "allowPrivateIPAddress": true },'
+- name: Configure the Document Server
+  ansible.builtin.copy:
+    content: >-
+      {{ nextcloud_office_local_json.content | b64decode | from_json | combine(
+        {'services':
+          {'CoAuthoring': {
+            'request-filtering-agent': {'allowPrivateIPAddress': true},
+            'token': {'enable': {
+              'browser': true,
+              'request': {'inbox': true, 'outbox': true},
+            }},
+            'secret': {
+              'inbox': {'string': nextcloud_office_jwt_token},
+              'outbox': {'string': nextcloud_office_jwt_token},
+              'session': {'string': nextcloud_office_jwt_token},
+            },
+            'sql': {
+              'type': 'postgres',
+              'dbHost': nextcloud_office_db_host,
+              'dbPort': nextcloud_office_db_port | int,
+              'dbName': nextcloud_office_db_name,
+              'dbUser': nextcloud_office_db_user,
+              'dbPass': nextcloud_office_db_password,
+            },
+           }}},
+          recursive=True) | to_nice_json(indent=2) }}
+    dest: /etc/nextcloud-office/documentserver/local.json
+    owner: ds
+    group: ds
+    mode: "0640"
+  no_log: true
   notify: Restart Nextcloud Office
   become: true
 
@@ -122,7 +148,7 @@
     tasks_from: create_rule.yml
   vars:
     firewall_rules:
-      050-proxy:
+      050-nextcloud-office:
         - rule_name: "Allow traffic from Equestria to Nextcloud Office"
           chain: INPUT
           protocol: tcp
