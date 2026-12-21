@@ -1,0 +1,157 @@
+---
+# See https://euro-office.github.io/documentation/installation/debian/ for reference
+
+- name: Retrieve Nextcloud Office secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ nextcloud_office_vault_secret_path }}"
+  register:
+    nextcloud_office_db_user: _task.result.secret.postgres_username | register_secret
+    nextcloud_office_db_password: _task.result.secret.postgres_password | register_secret
+    nextcloud_office_jwt_token: _task.result.secret.jwt_token | register_secret
+  run_once: true
+  no_log: true
+  delegate_to: localhost
+
+# The ttf-mscorefonts-installer package required by Euro-Office comes from Debian's contrib,
+# which is not enabled by default.
+
+- name: Enable the contrib component
+  ansible.builtin.deb822_repository:
+    name: debian-contrib
+    types: deb
+    uris: https://deb.debian.org/debian
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components:
+      - contrib
+  become: true
+
+- name: Install required packages
+  ansible.builtin.apt:
+    update_cache: true
+    name:
+      - debconf-utils
+      - postgresql
+      - python3-psycopg2
+      - redis-server
+      - rabbitmq-server
+      - nginx
+      - supervisor
+    state: present
+  become: true
+
+- name: Create the database user and database
+  become: true
+  become_user: postgres
+  block:
+    - name: Create the user for the database
+      community.postgresql.postgresql_user:
+        name: "{{ nextcloud_office_db_user }}"
+        password: "{{ nextcloud_office_db_password }}"
+
+    - name: Create the required database
+      community.postgresql.postgresql_db:
+        name: "{{ nextcloud_office_db_name }}"
+        owner: "{{ nextcloud_office_db_user }}"
+
+# apt installs non-interactively, so the EULA would otherwise be declined
+# and the fonts installation would fail.
+- name: Accept the Microsoft core fonts EULA
+  ansible.builtin.debconf:
+    name: ttf-mscorefonts-installer
+    question: msttcorefonts/accepted-mscorefonts-eula
+    vtype: select
+    value: "true"
+  become: true
+
+# Configure the database during the install
+- name: Pre-seed the installer answers
+  ansible.builtin.debconf:
+    name: ds
+    question: "ds/{{ item.question }}"
+    vtype: "{{ item.vtype }}"
+    value: "{{ item.value }}"
+  loop:
+    - { question: db-type, vtype: select, value: postgres }
+    - { question: db-host, vtype: string, value: "{{ nextcloud_office_db_host }}" }
+    - { question: db-port, vtype: string, value: "{{ nextcloud_office_db_port | string }}" }
+    - { question: db-user, vtype: string, value: "{{ nextcloud_office_db_user }}" }
+    - { question: db-pwd, vtype: password, value: "{{ nextcloud_office_db_password }}" }
+    - { question: db-name, vtype: string, value: "{{ nextcloud_office_db_name }}" }
+  loop_control:
+    label: "{{ item.question }}"
+  no_log: "{{ item.vtype == 'password' }}"
+  become: true
+
+- name: Add the Nextcloud office repo
+  ansible.builtin.deb822_repository:
+    name: nextcloud-office
+    types: deb
+    uris: https://download.nextcloud.com/office/repo/deb
+    suites: stable
+    components: main
+    signed_by: https://download.nextcloud.com/office/repo/nextcloud-office.asc
+  become: true
+
+- name: Install the Nextcloud Office package
+  ansible.builtin.apt:
+    update_cache: true
+    name:
+      - nextcloud-office-documentserver
+    state: present
+  become: true
+
+# Configure the server on every run
+- name: Read the Document Server config
+  ansible.builtin.slurp:
+    src: /etc/nextcloud-office/documentserver/local.json
+  register: nextcloud_office_local_json
+  no_log: true
+  become: true
+
+- name: Configure the Document Server
+  ansible.builtin.copy:
+    content: >-
+      {{ nextcloud_office_local_json.content | b64decode | from_json | combine(
+        {'services':
+          {'CoAuthoring': {
+            'request-filtering-agent': {'allowPrivateIPAddress': true},
+            'token': {'enable': {
+              'browser': true,
+              'request': {'inbox': true, 'outbox': true},
+            }},
+            'secret': {
+              'inbox': {'string': nextcloud_office_jwt_token},
+              'outbox': {'string': nextcloud_office_jwt_token},
+              'session': {'string': nextcloud_office_jwt_token},
+            },
+            'sql': {
+              'type': 'postgres',
+              'dbHost': nextcloud_office_db_host,
+              'dbPort': nextcloud_office_db_port | int,
+              'dbName': nextcloud_office_db_name,
+              'dbUser': nextcloud_office_db_user,
+              'dbPass': nextcloud_office_db_password,
+            },
+           }}},
+          recursive=True) | to_nice_json(indent=2) }}
+    dest: /etc/nextcloud-office/documentserver/local.json
+    owner: ds
+    group: ds
+    mode: "0640"
+  no_log: true
+  notify: Restart Nextcloud Office
+  become: true
+
+- name: Add firewall rules for the reverse proxy
+  ansible.builtin.import_role:
+    name: firewall
+    tasks_from: create_rule.yml
+  vars:
+    firewall_rules:
+      050-nextcloud-office:
+        - rule_name: "Allow traffic from Equestria to Nextcloud Office"
+          chain: INPUT
+          protocol: tcp
+          source: "{{ rezoleo_reverse_proxy_address }}"
+          destination_port: "80"
+          target: ACCEPT

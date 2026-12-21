@@ -50,3 +50,8 @@
   hosts: lea5
   roles:
     - lea5
+
+- name: Deploy Nextcloud Office
+  hosts: nextcloud_office
+  roles:
+    - nextcloud_office
