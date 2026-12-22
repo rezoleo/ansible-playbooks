@@ -10,21 +10,21 @@
   community.hashi_vault.vault_kv2_get:
     path: services/snmp
   register:
-    monitoring_snmp_authpass: _task.result.secret.authpass
-    monitoring_snmp_cryptopass: _task.result.secret.cryptopass
-    monitoring_snmp_user: _task.result.secret.user
+    monitoring_snmp_authpass: _task.result.secret.authpass | register_secret
+    monitoring_snmp_cryptopass: _task.result.secret.cryptopass | register_secret
+    monitoring_snmp_user: _task.result.secret.user | register_secret
   run_once: true
   delegate_to: localhost
-  become: false
+  no_log: true
 
 - name: Retrieve librenms api token from Vault
   community.hashi_vault.vault_kv2_get:
     path: services/librenms
   register:
-    monitoring_librenms_api_token: _task.result.secret.api_token
+    monitoring_librenms_api_token: _task.result.secret.api_token | register_secret
   run_once: true
   delegate_to: localhost
-  become: false
+  no_log: true
 
 - name: Gather facts using SNMP version 3
   community.general.snmp_facts:
@@ -38,7 +38,6 @@
     privkey: "{{ monitoring_snmp_cryptopass }}"
   ignore_errors: true
   delegate_to: localhost
-  become: false
   register:
     monitoring_facts_failed: _task.result.failed
 
@@ -62,6 +61,7 @@
     group: root
     mode: "0755"
   notify: Restart snmpd
+  become: true
 
 - name: Setup SNMP v3 user
   when: monitoring_facts_failed
