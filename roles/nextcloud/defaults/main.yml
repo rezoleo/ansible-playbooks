@@ -20,8 +20,6 @@ nextcloud_trusted_proxies:
   - "{{ rezoleo_reverse_proxy_address }}"
 
 nextcloud_instance_name: "{{ nextcloud_trusted_domain | first }}"
-nextcloud_websrv_user: "www-data"
-nextcloud_websrv_group: "www-data"
 nextcloud_webroot: "/opt/nextcloud"
 nextcloud_data_dir: "/var/ncdata"
 nextcloud_max_upload_size: 512m

@@ -77,19 +77,19 @@
   ansible.builtin.template:
     src: smtp.config.php.j2
     dest: "{{ nextcloud_webroot }}/config/smtp.config.php"
-    owner: "{{ nextcloud_websrv_user }}"
-    group: "{{ nextcloud_websrv_group }}"
+    owner: "www-data"
+    group: "www-data"
     mode: "0640"
   become: true
   no_log: true
 
-# Placed before nc_install.yaml so Nextcloud initializes directly with Garage S3 primary storage
+# Placed before nc_install.yaml so Nextcloud initializes directly with Garage S3 as primary storage
 - name: Configure Garage S3 primary object storage
   ansible.builtin.template:
     src: s3.config.php.j2
     dest: "{{ nextcloud_webroot }}/config/s3.config.php"
-    owner: "{{ nextcloud_websrv_user }}"
-    group: "{{ nextcloud_websrv_group }}"
+    owner: "www-data"
+    group: "www-data"
     mode: "0640"
   become: true
   no_log: true
@@ -98,8 +98,8 @@
   ansible.builtin.template:
     src: custom.config.php.j2
     dest: "{{ nextcloud_webroot }}/config/custom.config.php"
-    owner: "{{ nextcloud_websrv_user }}"
-    group: "{{ nextcloud_websrv_group }}"
+    owner: "www-data"
+    group: "www-data"
     mode: "0640"
   become: true
 
@@ -107,8 +107,8 @@
   ansible.builtin.template:
     src: office.config.php.j2
     dest: "{{ nextcloud_webroot }}/config/office.config.php"
-    owner: "{{ nextcloud_websrv_user }}"
-    group: "{{ nextcloud_websrv_group }}"
+    owner: "www-data"
+    group: "www-data"
     mode: "0640"
   become: true
   no_log: true

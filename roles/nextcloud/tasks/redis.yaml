@@ -13,7 +13,7 @@
 
 - name: Add web server user to redis group
   ansible.builtin.user:
-    name: "{{ nextcloud_websrv_user }}"
+    name: "www-data"
     groups: redis
     append: true
   become: true

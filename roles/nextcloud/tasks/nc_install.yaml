@@ -14,8 +14,8 @@
         mode: "u=rwX,g=rX,o-rwx"
         recurse: true
         state: directory
-        owner: "{{ nextcloud_websrv_user }}"
-        group: "{{ nextcloud_websrv_group }}"
+        owner: "www-data"
+        group: "www-data"
       loop:
         - "{{ nextcloud_webroot }}"
         - "{{ nextcloud_data_dir }}"
@@ -45,7 +45,7 @@
               - "--admin-pass={{ nextcloud_admin_password }}"
               - "--data-dir={{ nextcloud_data_dir }}"
           become: true
-          become_user: "{{ nextcloud_websrv_user }}"
+          become_user: "www-data"
           changed_when: true
           no_log: true
           notify: Reload http
@@ -64,7 +64,7 @@
       ansible.builtin.cron:
         name: "Nextcloud Cronjob"
         minute: "*/5"
-        user: "{{ nextcloud_websrv_user }}"
+        user: "www-data"
         job: "php -f {{ nextcloud_webroot }}/cron.php"
         cron_file: "nextcloud"
 
@@ -72,5 +72,5 @@
       ansible.builtin.command:
         cmd: "php {{ nextcloud_webroot }}/occ --no-ansi --no-interaction background:cron"
       become: true
-      become_user: "{{ nextcloud_websrv_user }}"
+      become_user: "www-data"
       changed_when: true

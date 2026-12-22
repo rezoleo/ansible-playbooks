@@ -11,8 +11,8 @@
   ansible.builtin.file:
     path: "{{ nextcloud_webroot }}"
     state: directory
-    owner: "{{ nextcloud_websrv_user }}"
-    group: "{{ nextcloud_websrv_group }}"
+    owner: "www-data"
+    group: "www-data"
     mode: "0750"
   become: true
 

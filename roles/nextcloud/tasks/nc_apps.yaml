@@ -5,7 +5,7 @@
   ansible.builtin.command:
     cmd: "php {{ nextcloud_webroot }}/occ app:list --no-interaction --no-ansi --output=json"
   become: true
-  become_user: "{{ nextcloud_websrv_user }}"
+  become_user: "www-data"
   changed_when: false
   register: nextcloud_apps_list
 
@@ -21,7 +21,7 @@
     - item not in nextcloud_available_apps.enabled
     - item not in nextcloud_available_apps.disabled
   become: true
-  become_user: "{{ nextcloud_websrv_user }}"
+  become_user: "www-data"
   changed_when: true
 
 - name: Enable pre-installed disabled Nextcloud apps
@@ -30,7 +30,7 @@
   loop: "{{ nextcloud_apps | default([]) }}"
   when: item in nextcloud_available_apps.disabled
   become: true
-  become_user: "{{ nextcloud_websrv_user }}"
+  become_user: "www-data"
   changed_when: true
 
 - name: Disable unwanted Nextcloud apps
@@ -39,7 +39,7 @@
   loop: "{{ nextcloud_disable_apps | default([]) }}"
   when: item in nextcloud_available_apps.enabled
   become: true
-  become_user: "{{ nextcloud_websrv_user }}"
+  become_user: "www-data"
   changed_when: true
 
 - name: Set Nextcloud Office app config values
@@ -47,6 +47,6 @@
     cmd: "php {{ nextcloud_webroot }}/occ config:app:set eurooffice {{ item.key }} --value={{ item.value | quote }} --no-interaction --no-ansi"
   loop: "{{ nextcloud_office_app_settings | dict2items }}"
   become: true
-  become_user: "{{ nextcloud_websrv_user }}"
+  become_user: "www-data"
   register: nextcloud_office_set
   changed_when: "'unchanged' not in nextcloud_office_set.stdout"
