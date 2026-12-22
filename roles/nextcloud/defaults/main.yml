@@ -27,7 +27,7 @@ nextcloud_data_dir: "/var/ncdata"
 nextcloud_max_upload_size: 512m
 
 # Download
-nextcloud_version: "35.0.3"
+nextcloud_version: "35.0.4"
 nextcloud_archive_url: "https://download.nextcloud.com/server/releases/nextcloud-{{ nextcloud_version }}.tar.bz2"
 
 # PHP config and extensions
@@ -51,6 +51,7 @@ nextcloud_config_settings:
   overwrite.cli.url: "https://{{ nextcloud_trusted_domain | first }}"
   memcache.local: '\OC\Memcache\APCu'
   updater.release.channel: "production"
+  maintenance_window_start: 2
   # disable default files
   skeletondirectory: ""
   # hide default login form
@@ -75,18 +76,7 @@ nextcloud_disable_apps:
   - activity
   - photos
   - weather_status
-
-# Zitadel SSO via user_oidc
-nextcloud_oidc_provider_name: "Zitadel"
-nextcloud_oidc_discovery_uri: "https://sso.rezoleo.fr/.well-known/openid-configuration"
-nextcloud_oidc_scope: "openid email profile"
-# Determines if unique user ids shall be used or not. 1 to enable, 0 to disable
-nextcloud_oidc_unique_uid: 0
-# Determines if ID token should be included as a parameter to the end_session_endpoint URL when using unified logout. 1 to enable, 0 to disable
-nextcloud_oidc_send_id_token_hint: 1
-nextcloud_oidc_mapping_uid: "preferred_username"
-nextcloud_oidc_mapping_display_name: "name"
-nextcloud_oidc_mapping_email: "email"
+  - user_ldap
 
 # Database
 nextcloud_db_name: nextcloud_test
@@ -119,3 +109,12 @@ nextcloud_object_use_ssl: "true"
 # https://docs.nextcloud.com/server/latest/admin_manual/office/euro-office/configuration.html
 nextcloud_nextcloud_office_vault_secret_path: services/nextcloud_office
 nextcloud_nextcloud_office_url: "https://office.rezoleo.fr/"
+
+# "Common settings" of the admin page, applied with `occ config:app:set eurooffice <key>`.
+nextcloud_office_app_settings:
+  # The default application for opening the format
+  defFormats: >-
+    {"docx":"true","docxf":"true","fodp":"true","fods":"true","fodt":"true","odg":"true","odp":"true","ods":"true",
+    "odt":"true","oform":"true","otp":"true","ots":"true","ott":"true","pptx":"true","vsdx":"true","xlsx":"true"}
+  # Open the file for editing (data might be lost when saving)
+  editFormats: '{"csv":"true","odp":"true","ods":"true","odt":"true","otp":"true","ots":"true","ott":"true","txt":"true"}'

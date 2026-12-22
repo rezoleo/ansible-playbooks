@@ -4,7 +4,7 @@ Nextcloud is a robust, open-source and self-hosted(able) drive.
 
 It offers a complete suite for cloud storage, calendar...
 
-The documentation is on the [poly](https://poly.rezoleo.fr/doku.php?id=private:projet:nextcloud).
+The documentation is on the [poly](https://poly.rezoleo.fr/doku.php?id=private:services:nextcloud).
 
 ## Structure
 
