@@ -2,10 +2,11 @@
 - name: Deploy a new server
   hosts: all
   roles:
-    - common
-    - firewall
-    - monitoring # note that firewall is a dependency
-    - ssh
+    # - common
+    # - firewall
+    # - monitoring # note that firewall is a dependency
+    # - ssh
+    - hermes
 
 - name: Install ntp client
   hosts: all:!ntp_server

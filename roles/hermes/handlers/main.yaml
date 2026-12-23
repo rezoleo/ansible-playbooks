@@ -1,0 +1,32 @@
+- name: Start the app
+  ansible.builtin.command:
+    cmd: podman-compose up -d
+    chdir: "/home/podman/{{ hermes_current_user.home }}/{{ hermes_current_app.name }}"
+  become: true
+  become_user: podman
+  changed_when: true
+
+- name: Prevent user access through ssh
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    line: "DenyUsers {{ hermes_current_user.name }}"
+
+- name: Permit access through sftp
+  become: true
+  ansible.builtin.blockinfile:
+    path: /etc/ssh/sshd_config
+    block: |
+      Match Group {{ hermes_users_group }} # indique que les lignes suivantes n'ont d'influence que sur le groupe
+        ChrootDirectory %h          # restreint l'accès au dossier %home de l'utilisateur.
+        X11Forwarding no            # empêche l'usage de déport d'affichage.
+        AllowTcpForwarding no       # empêche l'usage de la redirection TCP.
+        PermitTTY no
+        ForceCommand internal-sftp  # impose l'utilisation du sftp pour se connecter.
+
+- name: Restart sshd
+  become: true
+  ansible.builtin.service:
+    name: "sshd"
+    state: restarted
+    enabled: true

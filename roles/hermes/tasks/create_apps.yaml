@@ -1,0 +1,58 @@
+---
+- name: Create the data folder for {{ app.name }}
+  ansible.builtin.file:
+    path: "/home/{{ user.value.type }}/{{ user.key }}/writeable/{{ app.name }}"
+    state: directory
+    owner: podman
+    group: podman
+    mode: "0755"
+  become: true
+  when: not app.properties.stateless
+
+- name: Create the folder for the compose file
+  ansible.builtin.file:
+    path: "/home/podman/{{ user.value.type }}/{{ user.key }}/{{ app.name }}"
+    state: directory
+    owner: podman
+    group: podman
+    mode: "0755"
+  become: true
+
+- name: Create the default compose file
+  ansible.builtin.template:
+    src: default/compose.yml.j2
+    dest: "/home/podman/{{ user.value.type }}/{{ user.key }}/{{ app.name }}/compose.yml"
+    owner: podman
+    group: podman
+    mode: "0600"
+  become: true
+  when: not app.properties.custom_compose
+  notify: Start the app
+
+- name: Load the custom compose file
+  ansible.builtin.copy:
+    src: "{{ app.name }}/compose.yml"
+    dest: "/home/podman/{{ user.value.type }}/{{ user.key }}/{{ app.name }}/compose.yml"
+    owner: podman
+    group: podman
+    mode: "0644"
+  become: true
+  when: app.properties.custom_compose
+  notify: Start the app
+
+# For stateless apps, users may need to edit a .env or the compose file
+- name: Create a link to grant access to the compose folder for stateless apps
+  ansible.builtin.file:
+    src: /home/podman/{{ user.value.type }}/{{ user.key }}/{{ app.name }}
+    path: "/home/{{ user.value.type }}/{{ user.key }}/{{ app.name }}"
+    state: link
+  become: true
+  when: app.properties.stateless
+
+- name: Create a var with the app properties
+  ansible.builtin.set_fact:
+    hermes_current_app:
+      name: "{{ app.name }}"
+
+- name: Launch the app if needed
+  ansible.builtin.meta: flush_handlers

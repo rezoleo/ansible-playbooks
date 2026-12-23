@@ -1,0 +1,39 @@
+---
+# Vault path to secrets
+hermes_vault_path: "/test/hermes"
+hermes_vault_passwords: "entities"
+
+# A configuration example
+
+hermes_php_image_version: 8.4
+
+hermes_users_config:
+  # name of the entity (used for the username and to store the password)
+  eclosion:
+    type: association
+    # disable account expiration for association
+    year: 0
+    apps:
+      # the name (or slug) will be used for path and web address
+      - name: eclosion
+        comment: Site d'e-commerce d'Eclosion
+        properties:
+          # custom compose file (store under templates/{{ name }})
+          custom_compose: true
+          # stateless : no need to create folder or allocate storage
+          stateless: true
+          database: mysql
+  mathys_granval:
+    type: etudiant
+    # set an expire date for student projects
+    year: 2027
+    apps:
+      - name: kidikoi
+        comment: Projet de TWE
+        properties:
+          # We will use the standard compose file
+          custom_compose: false
+          # statefull : we will create a folder for the code
+          stateless: false
+          # php version for the image, defaults to hermes_php_image_version
+          php: 8.4

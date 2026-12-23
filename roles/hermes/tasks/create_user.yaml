@@ -1,0 +1,76 @@
+---
+- name: Check if password exists for {{ user.key }}
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ hermes_vault_path }}/{{ hermes_vault_passwords }}/{{ user.key }}"
+  register:
+    hermes_current_user_password_exists: (_task.result.secret.password | default('')) | length > 0
+  delegate_to: localhost
+  no_log: true
+  failed_when: >-
+    _task.result.failed | default(false) and not ((_task.result.msg | default('') | lower) is search('missing path'))
+
+- name: Generate password if missing
+  community.hashi_vault.vault_kv2_write:
+    path: "{{ hermes_vault_path }}/{{ hermes_vault_passwords }}/{{ user.key }}"
+    data:
+      password: "{{ lookup('ansible.builtin.password', '/dev/null length=32 chars=ascii_letters,digit') | register_secret }}"
+  when: not hermes_current_user_password_exists
+  delegate_to: localhost
+  no_log: true
+
+- name: Retrieve password from Vault for {{ user.key }}
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ hermes_vault_path }}/{{ hermes_vault_passwords }}/{{ user.key }}"
+  register:
+    hermes_current_user_password: _task.result.secret.password | register_secret
+  delegate_to: localhost
+  no_log: true
+
+- name: Create user account
+  ansible.builtin.user:
+    append: true
+    home: "/home/{{ user.value.type }}/{{ user.key }}"
+    name: "{{ user.key }}"
+    # expires: "{{ user.year | get_expiration_date }}"
+    password: "{{ hermes_current_user_password | password_hash }}"
+    update_password: on_create
+    groups: "{{ hermes_users_group }}"
+  notify:
+    - Prevent user access through ssh
+    - Permit access through sftp
+    - Restart sshd
+  become: true
+
+- name: Set stronger permissions on the /home
+  ansible.builtin.file:
+    path: "/home/{{ user.value.type }}/{{ user.key }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755" # fixme
+  become: true
+
+- name: Create the writeable folder for {{ user.key }}
+  ansible.builtin.file:
+    path: "/home/{{ user.value.type }}/{{ user.key }}/writeable"
+    state: directory
+    owner: "{{ user.key }}"
+    group: podman
+    mode: "0755"
+  become: true
+
+- name: Create a var with the user properties
+  ansible.builtin.set_fact:
+    hermes_current_user:
+      home: "{{ user.value.type }}/{{ user.key }}"
+      name: "{{ user.key }}"
+
+- name: Apply hardening
+  ansible.builtin.meta: flush_handlers
+
+- name: Create apps for {{ user.key }}
+  ansible.builtin.include_tasks:
+    file: create_apps.yaml
+  loop: "{{ user.value.apps }}"
+  loop_control:
+    loop_var: app

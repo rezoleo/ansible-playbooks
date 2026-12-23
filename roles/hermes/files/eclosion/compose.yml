@@ -1,0 +1,35 @@
+services:
+  app:
+    image: ghcr.io/eclosionlille/eclosite:latest
+    container_name: eclosion-app
+    env_file:
+      - eclosion.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      TZ: Europe/Paris
+      NODE_ENV: production
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.eclosion.rule=Host(`eclosion.rezoleo.fr`)"
+      - "traefik.http.routers.eclosion.entrypoints=https"
+      - "traefik.http.routers.eclosion.tls=true"
+      - "traefik.http.services.eclosion.loadbalancer.server.port=3000"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  proxy:
+    external:
+      name: proxy

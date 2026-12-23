@@ -1,0 +1,10 @@
+# - name: Configure the host
+#   ansible.builtin.include_tasks:
+#     file: config.yaml
+
+- name: Create users
+  ansible.builtin.include_tasks:
+    file: create_user.yaml
+  loop: "{{ hermes_users_config | dict2items }}"
+  loop_control:
+    loop_var: user
