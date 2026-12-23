@@ -1,0 +1,8 @@
+# Restrict Hermes users to chrooted SFTP access only
+Match Group {{ hermes_users_group }}
+  ChrootDirectory %h
+  X11Forwarding no
+  AllowTcpForwarding no
+  PermitTTY no
+  PasswordAuthentication yes
+  ForceCommand internal-sftp

@@ -13,7 +13,7 @@
   community.hashi_vault.vault_kv2_write:
     path: "{{ hermes_vault_path }}/{{ hermes_vault_passwords }}/{{ user.key }}"
     data:
-      password: "{{ lookup('ansible.builtin.password', '/dev/null length=32 chars=ascii_letters,digit') | register_secret }}"
+      password: "{{ lookup('ansible.builtin.password', '/dev/null length=32 chars=ascii_letters,digits') | register_secret }}"
   when: not hermes_current_user_password_exists
   delegate_to: localhost
   no_log: true
@@ -26,19 +26,25 @@
   delegate_to: localhost
   no_log: true
 
+- name: Ensure parent home directory exists for {{ user.value.type }}
+  ansible.builtin.file:
+    path: "/home/{{ user.value.type }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
 - name: Create user account
   ansible.builtin.user:
     append: true
     home: "/home/{{ user.value.type }}/{{ user.key }}"
     name: "{{ user.key }}"
+    shell: /usr/sbin/nologin
     # expires: "{{ user.year | get_expiration_date }}"
     password: "{{ hermes_current_user_password | password_hash }}"
     update_password: on_create
     groups: "{{ hermes_users_group }}"
-  notify:
-    - Prevent user access through ssh
-    - Permit access through sftp
-    - Restart sshd
   become: true
 
 - name: Set stronger permissions on the /home
@@ -65,8 +71,14 @@
       home: "{{ user.value.type }}/{{ user.key }}"
       name: "{{ user.key }}"
 
-- name: Apply hardening
-  ansible.builtin.meta: flush_handlers
+- name: Set up a Quota
+  community.general.xfs_quota:
+    bhard: "{{ hermes_quota_bhard }}"
+    bsoft: "{{ hermes_quota_bsoft }}"
+    mountpoint: "{{ hermes_quota_mountpoint }}"
+    name: "{{ user.key }}"
+    type: user
+  become: true
 
 - name: Create apps for {{ user.key }}
   ansible.builtin.include_tasks:

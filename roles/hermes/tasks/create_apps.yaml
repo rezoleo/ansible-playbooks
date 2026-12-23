@@ -27,7 +27,7 @@
     mode: "0600"
   become: true
   when: not app.properties.custom_compose
-  notify: Start the app
+  notify: Restart the app
 
 - name: Load the custom compose file
   ansible.builtin.copy:
@@ -38,21 +38,11 @@
     mode: "0644"
   become: true
   when: app.properties.custom_compose
-  notify: Start the app
-
-# For stateless apps, users may need to edit a .env or the compose file
-- name: Create a link to grant access to the compose folder for stateless apps
-  ansible.builtin.file:
-    src: /home/podman/{{ user.value.type }}/{{ user.key }}/{{ app.name }}
-    path: "/home/{{ user.value.type }}/{{ user.key }}/{{ app.name }}"
-    state: link
-  become: true
-  when: app.properties.stateless
+  notify: Restart the app
 
 - name: Create a var with the app properties
   ansible.builtin.set_fact:
-    hermes_current_app:
-      name: "{{ app.name }}"
+    hermes_app_path: "{{ hermes_current_user.home }}/{{ app.name }}"
 
 - name: Launch the app if needed
   ansible.builtin.meta: flush_handlers

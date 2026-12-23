@@ -3,37 +3,57 @@
 hermes_vault_path: "/test/hermes"
 hermes_vault_passwords: "entities"
 
+# Traefik config
+hermes_traefik_debug: true
+hermes_traefik_dashboard: true
+# Set to true to disable auth on the dashboard
+hermes_traefik_insecure: true
+
 # A configuration example
 
 hermes_php_image_version: 8.4
+hermes_users_group: entities
 
+# User disk quotas (XFS)
+hermes_quota_mountpoint: "/home"
+hermes_quota_bsoft: "512M"
+hermes_quota_bhard: "1G"
 hermes_users_config:
-  # name of the entity (used for the username and to store the password)
-  eclosion:
+  rezoleo_user:
     type: association
-    # disable account expiration for association
     year: 0
     apps:
-      # the name (or slug) will be used for path and web address
-      - name: eclosion
-        comment: Site d'e-commerce d'Eclosion
+      - name: whoami
+        comment: Who are you ?
         properties:
-          # custom compose file (store under templates/{{ name }})
           custom_compose: true
-          # stateless : no need to create folder or allocate storage
           stateless: true
-          database: mysql
-  mathys_granval:
-    type: etudiant
-    # set an expire date for student projects
-    year: 2027
-    apps:
-      - name: kidikoi
-        comment: Projet de TWE
-        properties:
-          # We will use the standard compose file
-          custom_compose: false
-          # statefull : we will create a folder for the code
-          stateless: false
-          # php version for the image, defaults to hermes_php_image_version
-          php: 8.4
+  # # name of the entity (used for the username and to store the password)
+  # eclosion:
+  #   type: association
+  #   # disable account expiration for association
+  #   year: 0
+  #   apps:
+  #     # the name (or slug) will be used for path and web address
+  #     - name: eclosion
+  #       comment: Site d'e-commerce d'Eclosion
+  #       properties:
+  #         # custom compose file (stored under files/{{ name }})
+  #         custom_compose: true
+  #         # stateless : no need to create folder or allocate storage
+  #         stateless: true
+  #         database: mysql
+  # mathys_granval:
+  #   type: etudiant
+  #   # set an expire date for student projects
+  #   year: 2027
+  #   apps:
+  #     - name: kidikoi
+  #       comment: Projet de TWE
+  #       properties:
+  #         # We will use the standard compose file
+  #         custom_compose: false
+  #         # statefull : we will create a folder for the code
+  #         stateless: false
+  #         # php version for the image, defaults to hermes_php_image_version
+  #         php: 8.4

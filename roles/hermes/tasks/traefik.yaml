@@ -1,0 +1,28 @@
+---
+- name: Create the traefik directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "podman"
+    group: "podman"
+    mode: "0755"
+  loop:
+    - "/home/podman/traefik"
+    - "/home/podman/traefik/logs"
+  become: true
+
+- name: Load traefik's config and compose file
+  ansible.builtin.template:
+    src: "traefik/{{ item }}.yml.j2"
+    dest: "/home/podman/traefik/{{ item }}.yml"
+    owner: podman
+    group: podman
+    mode: "0600"
+  become: true
+  loop:
+    - "compose"
+    - "traefik"
+  notify: Restart traefik
+
+- name: (Re)Launch traefik if needed
+  ansible.builtin.meta: flush_handlers

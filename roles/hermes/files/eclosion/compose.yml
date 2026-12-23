@@ -14,10 +14,9 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.eclosion.rule=Host(`eclosion.rezoleo.fr`)"
-      - "traefik.http.routers.eclosion.entrypoints=https"
-      - "traefik.http.routers.eclosion.tls=true"
+      - "traefik.http.routers.eclosion.entrypoints=http"
       - "traefik.http.services.eclosion.loadbalancer.server.port=3000"
-    restart: unless-stopped
+    restart: always
     logging:
       driver: json-file
       options:
@@ -31,5 +30,5 @@ services:
 
 networks:
   proxy:
-    external:
-      name: proxy
+    name: "proxy"
+    external: true

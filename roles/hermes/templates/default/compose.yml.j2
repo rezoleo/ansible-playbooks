@@ -7,15 +7,14 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.{{ app.name }}.rule=Host(`{{ app.name }}.rezoleo.fr`)"
-      - "traefik.http.routers.{{ app.name }}.entrypoints=https"
-      - "traefik.http.routers.{{ app.name }}.tls=true"
+      - "traefik.http.routers.{{ app.name }}.entrypoints=http"
       - "traefik.http.services.{{ app.name }}.loadbalancer.server.port=80"
     volumes:
-      - /home/{{ user.value.type }}/{{ user.key }}/{{ app.name }}:/var/www/html/
+      - /home/{{ user.value.type }}/{{ user.key }}/writeable/{{ app.name }}:/var/www/html/
     environment:
       - APACHE_DOCUMENT_ROOT=/var/www/html/public
 
 networks:
   proxy:
-    external:
-      name: proxy
+    name: "proxy"
+    external: true

@@ -1,6 +1,6 @@
-# - name: Configure the host
-#   ansible.builtin.include_tasks:
-#     file: config.yaml
+- name: Configure the host
+  ansible.builtin.include_tasks:
+    file: config.yaml
 
 - name: Create users
   ansible.builtin.include_tasks:
@@ -8,3 +8,17 @@
   loop: "{{ hermes_users_config | dict2items }}"
   loop_control:
     loop_var: user
+
+# - name: Add firewall rules for the reverse proxy
+#   ansible.builtin.import_role:
+#     name: firewall
+#     tasks_from: create_rule.yml
+#   vars:
+#     firewall_rules:
+#       050-equestria:
+#         - rule_name: "Allow traffic from Equestria to port 3000"
+#           chain: INPUT
+#           protocol: tcp
+#           source: "{{ rezoleo_reverse_proxy_address }}"
+#           destination_port: 3000
+#           target: ACCEPT

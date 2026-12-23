@@ -1,0 +1,29 @@
+api:
+  dashboard: {{ hermes_traefik_dashboard }}
+  debug: {{ hermes_traefik_debug }}
+  insecure: {{ hermes_traefik_insecure }}
+
+entryPoints:
+  http:
+    address: ":80"
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    # Containers attached to several networks are reached through the shared one
+    network: proxy
+
+log:
+  filePath: "/var/log/traefik/traefik.log"
+  format: json
+  level: INFO
+
+accessLog:
+  filePath: "/var/log/traefik/access.log"
+  format: common
+  bufferingSize: 0
+  filters:
+    statusCodes:
+      - "200-299" # log successful http requests
+      - "400-599" # log failed http requests

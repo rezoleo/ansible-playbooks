@@ -1,4 +1,4 @@
 ---
 
-# dependencies:
-#   - role: podman
+dependencies:
+  - role: podman

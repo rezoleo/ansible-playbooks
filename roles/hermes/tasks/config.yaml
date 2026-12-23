@@ -1,0 +1,48 @@
+---
+- name: Install Quota
+  ansible.builtin.apt:
+    name: xfsprogs
+    state: present
+  become: true
+
+- name: Create group "{{ hermes_users_group }}"
+  ansible.builtin.group:
+    name: "{{ hermes_users_group }}"
+    state: present
+  become: true
+
+- name: Configure SFTP chroot for {{ hermes_users_group }}
+  ansible.builtin.template:
+    src: sshd/50-hermes-sftp.conf.j2
+    dest: /etc/ssh/sshd_config.d/50-hermes-sftp.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restart hermes sshd
+  become: true
+
+- name: Create the reverse proxy network
+  containers.podman.podman_network:
+    name: proxy
+    state: present
+  become: true
+  become_user: podman
+
+- name: Enable the podman socket
+  ansible.builtin.systemd:
+    name: podman.socket
+    state: started
+    scope: user
+    enabled: true
+  become: true
+  become_user: podman
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"
+
+- name: Install traefik
+  ansible.builtin.include_tasks:
+    file: traefik.yaml
+
+# - name: Set up automatic app update
