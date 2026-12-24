@@ -53,7 +53,7 @@
     state: directory
     owner: root
     group: root
-    mode: "0755" # fixme
+    mode: "0755"
   become: true
 
 - name: Create the writeable folder for {{ user.key }}
@@ -62,7 +62,7 @@
     state: directory
     owner: "{{ user.key }}"
     group: podman
-    mode: "0755"
+    mode: "2750"
   become: true
 
 - name: Create a var with the user properties
@@ -71,7 +71,7 @@
       home: "{{ user.value.type }}/{{ user.key }}"
       name: "{{ user.key }}"
 
-- name: Set up a Quota
+- name: Set up a quota
   community.general.xfs_quota:
     bhard: "{{ hermes_quota_bhard }}"
     bsoft: "{{ hermes_quota_bsoft }}"

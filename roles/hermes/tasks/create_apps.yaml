@@ -3,9 +3,24 @@
   ansible.builtin.file:
     path: "/home/{{ user.value.type }}/{{ user.key }}/writeable/{{ app.name }}"
     state: directory
-    owner: podman
+    owner: "{{ user.key }}"
     group: podman
-    mode: "0755"
+    mode: "0770"
+  become: true
+  when: not app.properties.stateless
+
+- name: Set ACLs on the data folder for {{ app.name }}
+  ansible.posix.acl:
+    path: "/home/{{ user.value.type }}/{{ user.key }}/writeable/{{ app.name }}"
+    entity: "{{ item.entity }}"
+    etype: user
+    permissions: rwx
+    default: "{{ item.default }}"
+    state: present
+  loop:
+    - { entity: "{{ user.key }}", default: true }
+    - { entity: "podman", default: false }
+    - { entity: "podman", default: true }
   become: true
   when: not app.properties.stateless
 

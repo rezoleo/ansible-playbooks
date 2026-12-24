@@ -8,7 +8,9 @@ services:
     networks:
       - proxy
     ports:
+      {% if hermes_traefik_dashboard %}
       - "8080:8080"
+      {% endif %}
       - "3000:80"
     volumes:
       - /etc/localtime:/etc/localtime:ro

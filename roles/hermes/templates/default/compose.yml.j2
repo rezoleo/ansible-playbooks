@@ -2,6 +2,7 @@ services:
   php:
     image: rezoleo/php:{{ app.properties.php | default(hermes_php_image_version) }}-apache
     restart: always
+    userns_mode: "keep-id:uid=33,gid=33"
     networks:
       - proxy
     labels:

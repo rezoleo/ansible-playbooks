@@ -1,7 +1,9 @@
 ---
-- name: Install Quota
+- name: Install prerequisites
   ansible.builtin.apt:
-    name: xfsprogs
+    name:
+      - xfsprogs
+      - acl
     state: present
   become: true
 

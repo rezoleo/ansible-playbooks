@@ -9,16 +9,45 @@
   loop_control:
     loop_var: user
 
-# - name: Add firewall rules for the reverse proxy
-#   ansible.builtin.import_role:
-#     name: firewall
-#     tasks_from: create_rule.yml
-#   vars:
-#     firewall_rules:
-#       050-equestria:
-#         - rule_name: "Allow traffic from Equestria to port 3000"
-#           chain: INPUT
-#           protocol: tcp
-#           source: "{{ rezoleo_reverse_proxy_address }}"
-#           destination_port: 3000
-#           target: ACCEPT
+- name: Add firewall rules for the reverse proxy
+  ansible.builtin.import_role:
+    name: firewall
+    tasks_from: create_rule.yml
+  vars:
+    firewall_rules:
+      050-equestria:
+        - rule_name: "Allow traffic from Equestria to port 3000"
+          chain: INPUT
+          protocol: tcp
+          source: "{{ rezoleo_reverse_proxy_address }}"
+          destination_port: 3000
+          target: ACCEPT
+
+- name: Add firewall rules for traefik dashboard
+  ansible.builtin.import_role:
+    name: firewall
+    tasks_from: create_rule.yml
+  vars:
+    firewall_rules:
+      070-traefik:
+        - rule_name: "Allow traffic from VPN to port 8080"
+          chain: INPUT
+          protocol: tcp
+          source: "10.12.0.0/16" # fixme
+          destination_port: 8080
+          target: ACCEPT
+  when: hermes_traefik_dashboard
+
+- name: Add firewall rules for sftp
+  ansible.builtin.import_role:
+    name: firewall
+    tasks_from: create_rule.yml
+  vars:
+    firewall_rules:
+      060-sftp:
+        - rule_name: "Allow traffic from users to port 22"
+          chain: INPUT
+          protocol: tcp
+          source: "10.17.0.0/16"
+          destination_port: 22
+          target: ACCEPT
