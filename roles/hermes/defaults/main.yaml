@@ -18,42 +18,48 @@ hermes_users_group: entities
 hermes_quota_mountpoint: "/home"
 hermes_quota_bsoft: "512M"
 hermes_quota_bhard: "1G"
+
+# Directory containing custom compose files (<dir>/<app.name>/compose.yml)
+hermes_custom_compose_dir: "{{ rezoleo_inventory_folder_path }}/files/hermes"
+
 hermes_users_config:
   rezoleo_user:
     type: association
-    year: 0
+    year: -1
     apps:
       - name: whoami
         comment: Who are you ?
         properties:
           custom_compose: true
+          public_compose: true
           stateless: true
-  # # name of the entity (used for the username and to store the password)
-  # eclosion:
-  #   type: association
-  #   # disable account expiration for association
-  #   year: 0
-  #   apps:
-  #     # the name (or slug) will be used for path and web address
-  #     - name: eclosion
-  #       comment: Site d'e-commerce d'Eclosion
-  #       properties:
-  #         # custom compose file (stored under files/{{ name }})
-  #         custom_compose: true
-  #         # stateless : no need to create folder or allocate storage
-  #         stateless: true
-  #         database: mysql
-  # mathys_granval:
-  #   type: etudiant
-  #   # set an expire date for student projects
-  #   year: 2027
-  #   apps:
-  #     - name: kidikoi
-  #       comment: Projet de TWE
-  #       properties:
-  #         # We will use the standard compose file
-  #         custom_compose: false
-  #         # statefull : we will create a folder for the code
-  #         stateless: false
-  #         # php version for the image, defaults to hermes_php_image_version
-  #         php: 8.4
+  # name of the entity (used for the username and to store the password)
+  eclosion:
+    type: association
+    # disable account expiration for association
+    year: -1
+    apps:
+      # the name (or slug) will be used for path and web address
+      - name: eclosion
+        comment: Site d'e-commerce d'Eclosion
+        properties:
+          # custom compose file (stored under files/{{username}}//{{ name }})
+          custom_compose: true
+          # the compose file is stored in the inventory repo
+          public_compose: false
+          # stateless : no need to create folder or allocate storage
+          stateless: true
+  exemple:
+    type: etudiant
+    # set an expire date for student projects
+    year: 2027
+    apps:
+      - name: kidikoi
+        comment: Projet de TWE
+        properties:
+          # We will use the standard compose file
+          custom_compose: false
+          # statefull : we will create a folder for the code
+          stateless: false
+          # php version for the image, defaults to hermes_php_image_version
+          php: 8.4

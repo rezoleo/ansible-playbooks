@@ -44,15 +44,26 @@
   when: not app.properties.custom_compose
   notify: Restart the app
 
-- name: Load the custom compose file
+- name: Load the public custom compose file
   ansible.builtin.copy:
-    src: "{{ app.name }}/compose.yml"
+    src: "{{ user.key }}/{{ app.name }}/compose.yml"
     dest: "/home/podman/{{ user.value.type }}/{{ user.key }}/{{ app.name }}/compose.yml"
     owner: podman
     group: podman
     mode: "0644"
   become: true
-  when: app.properties.custom_compose
+  when: app.properties.custom_compose and (app.properties.public_compose | default(false))
+  notify: Restart the app
+
+- name: Load the private custom compose file
+  ansible.builtin.copy:
+    src: "{{ hermes_custom_compose_dir }}/{{ user.key }}/{{ app.name }}/compose.yml"
+    dest: "/home/podman/{{ user.value.type }}/{{ user.key }}/{{ app.name }}/compose.yml"
+    owner: podman
+    group: podman
+    mode: "0644"
+  become: true
+  when: app.properties.custom_compose and not (app.properties.public_compose | default(false))
   notify: Restart the app
 
 - name: Create empty env file for stateless app {{ app.name }}
