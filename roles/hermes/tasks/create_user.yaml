@@ -41,7 +41,7 @@
     home: "/home/{{ user.value.type }}/{{ user.key }}"
     name: "{{ user.key }}"
     shell: /usr/sbin/nologin
-    # expires: "{{ user.year | get_expiration_date }}"
+    # expires: "{{ user.value.year | get_expiration_date }}"
     password: "{{ hermes_current_user_password | password_hash }}"
     update_password: on_create
     groups: "{{ hermes_users_group }}"

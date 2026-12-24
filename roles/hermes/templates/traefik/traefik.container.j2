@@ -1,0 +1,25 @@
+[Unit]
+Description=Traefik reverse proxy
+After=network-online.target podman.socket
+Requires=podman.socket
+
+[Container]
+ContainerName=traefik
+Image=docker.io/library/traefik:v3
+AutoUpdate=registry
+Network=proxy
+NoNewPrivileges=true
+PublishPort=3000:80
+{% if hermes_traefik_dashboard %}
+PublishPort=8080:8080
+{% endif %}
+Volume=/etc/localtime:/etc/localtime:ro
+Volume=/home/podman/traefik/logs:/var/log/traefik
+Volume=/home/podman/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+Volume=/run/user/{{ podman_user_uid }}/podman/podman.sock:/var/run/docker.sock:ro
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

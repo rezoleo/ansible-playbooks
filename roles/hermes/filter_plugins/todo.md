@@ -1,0 +1,3 @@
+- [ ] Parse et validation de la config (modèle Pydantic comme dans `roles/postgresql/filter_plugins/`) :
+  - Interdire les noms réservés (`rezoleo`, `root`, `ansible`, `podman`, `traefik`, `nobody`, `www-data`, `sshd`, etc.) pour éviter de verrouiller un compte système en chroot SFTP.
+  - Valider le format des usernames, des `type` autorisés (`association`, `etudiant`), des slugs `app.name`, l'unicité globale des `app.name` entre utilisateurs, et les champs de `properties` (`extra="forbid"`).

@@ -1,28 +1,46 @@
 ---
 - name: Create the traefik directories
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "/home/podman/{{ item }}"
     state: directory
     owner: "podman"
     group: "podman"
     mode: "0755"
   loop:
-    - "/home/podman/traefik"
-    - "/home/podman/traefik/logs"
+    - "traefik"
+    - "traefik/logs"
   become: true
 
-- name: Load traefik's config and compose file
+- name: Load traefik's config file
   ansible.builtin.template:
-    src: "traefik/{{ item }}.yml.j2"
-    dest: "/home/podman/traefik/{{ item }}.yml"
+    src: "traefik/traefik.yml.j2"
+    dest: "/home/podman/traefik/traefik.yml"
     owner: podman
     group: podman
     mode: "0600"
   become: true
-  loop:
-    - "compose"
-    - "traefik"
+  notify: Restart traefik
+
+- name: Install traefik quadlet
+  ansible.builtin.template:
+    src: "traefik/traefik.container.j2"
+    dest: "/home/podman/.config/containers/systemd/traefik.container"
+    owner: podman
+    group: podman
+    mode: "0600"
+  become: true
   notify: Restart traefik
 
 - name: (Re)Launch traefik if needed
   ansible.builtin.meta: flush_handlers
+
+- name: Ensure traefik service is started
+  ansible.builtin.systemd_service:
+    name: traefik.service
+    state: started
+    scope: user
+  become: true
+  become_user: podman
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"

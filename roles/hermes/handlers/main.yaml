@@ -10,14 +10,16 @@
   changed_when: true
 
 - name: Restart traefik
-  ansible.builtin.command:
-    cmd: podman-compose up -d --force-recreate
-    chdir: "/home/podman/traefik"
+  ansible.builtin.systemd_service:
+    name: traefik.service
+    state: restarted
+    daemon_reload: true
+    scope: user
   become: true
   become_user: podman
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
-  changed_when: true
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"
 
 - name: Restart hermes sshd
   become: true

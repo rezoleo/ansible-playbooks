@@ -42,8 +42,27 @@
     XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"
 
+- name: Create the quadlet folder
+  ansible.builtin.file:
+    path: "/home/podman/.config/containers/systemd"
+    state: directory
+    owner: "podman"
+    group: "podman"
+    mode: "0755"
+  become: true
+
 - name: Install traefik
   ansible.builtin.include_tasks:
     file: traefik.yaml
 
-# - name: Set up automatic app update
+- name: Set up automatic app update
+  ansible.builtin.systemd_service:
+    name: podman-auto-update.timer
+    state: started
+    scope: user
+    enabled: true
+  become: true
+  become_user: podman
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"
