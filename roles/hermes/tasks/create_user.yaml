@@ -71,15 +71,6 @@
       home: "{{ user.value.type }}/{{ user.key }}"
       name: "{{ user.key }}"
 
-- name: Set up a quota
-  community.general.xfs_quota:
-    bhard: "{{ hermes_quota_bhard }}"
-    bsoft: "{{ hermes_quota_bsoft }}"
-    mountpoint: "{{ hermes_quota_mountpoint }}"
-    name: "{{ user.key }}"
-    type: user
-  become: true
-
 - name: Create apps for {{ user.key }}
   ansible.builtin.include_tasks:
     file: create_apps.yaml

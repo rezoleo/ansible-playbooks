@@ -75,7 +75,7 @@
     mode: "0640"
     force: false
   become: true
-  when: app.properties.stateless
+  when: app.properties.needs_env | default(false)
 
 - name: Link env file into compose folder for stateless app {{ app.name }}
   ansible.builtin.file:
@@ -85,7 +85,7 @@
     group: podman
     state: link
   become: true
-  when: app.properties.stateless
+  when: app.properties.needs_env | default(false)
 
 - name: Create a var with the app properties
   ansible.builtin.set_fact:

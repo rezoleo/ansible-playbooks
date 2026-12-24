@@ -2,7 +2,6 @@
 - name: Install prerequisites
   ansible.builtin.apt:
     name:
-      - xfsprogs
       - acl
     state: present
   become: true

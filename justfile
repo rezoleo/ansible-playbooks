@@ -1,7 +1,6 @@
 venv := ".venv"
 venv_path := absolute_path(venv)
 venv_bin := venv_path / "bin"
-inventory := "hosts"
 
 export VIRTUAL_ENV := absolute_path(venv_path)
 export VAULT_ADDR := "https://vault.rezoleo.fr/"
@@ -32,7 +31,7 @@ default:
 
 [private]
 run_playbook playbook *ARGS: venv
-    {{venv_bin}}/ansible-playbook --inventory {{inventory}} {{playbook}} {{ARGS}}
+    {{venv_bin}}/ansible-playbook {{playbook}} {{ARGS}}
 
 
 # Create the ansible user used for all other playbooks
