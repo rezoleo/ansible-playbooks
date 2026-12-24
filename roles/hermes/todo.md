@@ -1,5 +1,9 @@
 # TODO
 
+## A faire
+
+- [ ] Se connecter au compte github rézoléo service
+
 ## Corrections de bugs immédiats
 
 - [ ] Revoir les permissions du dossier de données (`owner: podman`, `group: podman`, `mode: "0755"` empêche l'utilisateur `{{ user.key }}` d'écrire son code) :
@@ -10,7 +14,7 @@
 
 ## Sécurité & durcissement
 
-- [ ] Passer `hermes_traefik_debug`, `hermes_traefik_dashboard` et `hermes_traefik_insecure` à `false` par défaut dans `defaults/main.yaml`, et ne pas exposer le port `8080` sur `0.0.0.0` par défaut.
+- [ ] Passer `hermes_traefik_debug`, `hermes_traefik_dashboard` et `hermes_traefik_insecure` à `false` par défaut dans `defaults/main.yaml`.
 - [ ] Changer `hermes_vault_path` par défaut (retirer `/test/hermes` et le `/` initial).
 - [ ] Durcir le template `default/compose.yml.j2` (ajouter `no-new-privileges:true`, `cap_drop`, limites `mem_limit` / `cpus` / `pids_limit`).
 - [ ] Réactiver les règles firewall dans `tasks/main.yaml` et sortir le rôle `hermes` de `hosts: all` dans `playbooks/deploy-server.yml` avant merge.
@@ -28,7 +32,6 @@
 - [ ] Provisionnement des bases de données (`database: mysql`) :
   - Ajouter une tâche (ou `create_database.yaml`) déclenchée quand `(app.properties.database | default('')) == 'mysql'`.
   - Utiliser `community.mysql` (`mysql_db`, `mysql_user`) avec mot de passe généré/stocké dans Vault, hôte restreint à Hermes, et variables de connexion MySQL dans `defaults/main.yaml`.
-- [ ] Gestion des `.env` pour les apps stateless/custom (ex. `eclosion.env`) :
   - Stocker le `.env` dans un emplacement dédié accessible à l'utilisateur dans son chroot `writeable` (jamais exposer `compose.yml` en écriture).
 - [ ] Finaliser les quotas disque :
   - Vérifier le système de fichiers cible (`/home` en XFS avec `uquota`/`pquota` vs ext4 avec `quota`/`setquota`).

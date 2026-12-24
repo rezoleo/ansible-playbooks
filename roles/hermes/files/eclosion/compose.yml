@@ -2,8 +2,6 @@ services:
   app:
     image: ghcr.io/eclosionlille/eclosite:latest
     container_name: eclosion-app
-    env_file:
-      - eclosion.env
     environment:
       HOST: 0.0.0.0
       PORT: 3000

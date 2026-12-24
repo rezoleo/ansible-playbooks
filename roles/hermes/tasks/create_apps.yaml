@@ -40,6 +40,27 @@
   when: app.properties.custom_compose
   notify: Restart the app
 
+- name: Create empty env file for stateless app {{ app.name }}
+  ansible.builtin.copy:
+    content: ""
+    dest: "/home/{{ user.value.type }}/{{ user.key }}/writeable/{{ app.name }}.env"
+    owner: "{{ user.key }}"
+    group: podman
+    mode: "0640"
+    force: false
+  become: true
+  when: app.properties.stateless
+
+- name: Link env file into compose folder for stateless app {{ app.name }}
+  ansible.builtin.file:
+    src: "/home/{{ user.value.type }}/{{ user.key }}/writeable/{{ app.name }}.env"
+    path: "/home/podman/{{ user.value.type }}/{{ user.key }}/{{ app.name }}/.env"
+    owner: podman
+    group: podman
+    state: link
+  become: true
+  when: app.properties.stateless
+
 - name: Create a var with the app properties
   ansible.builtin.set_fact:
     hermes_app_path: "{{ hermes_current_user.home }}/{{ app.name }}"

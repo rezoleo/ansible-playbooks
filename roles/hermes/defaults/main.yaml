@@ -4,10 +4,10 @@ hermes_vault_path: "/test/hermes"
 hermes_vault_passwords: "entities"
 
 # Traefik config
-hermes_traefik_debug: true
-hermes_traefik_dashboard: true
+hermes_traefik_debug: false
+hermes_traefik_dashboard: false
 # Set to true to disable auth on the dashboard
-hermes_traefik_insecure: true
+hermes_traefik_insecure: false
 
 # A configuration example
 
