@@ -108,7 +108,7 @@
   community.hashi_vault.vault_kv2_write:
     path: "{{ postgresql_vault_path }}/{{ item.key }}@{{ postgresql_hostname }}"
     data:
-      password: "{{ lookup('ansible.builtin.password', '/dev/null length=32 chars=ascii_letters,digit') | register_secret }}"
+      password: "{{ lookup('ansible.builtin.password', '/dev/null length=32 chars=ascii_letters,digits') | register_secret }}"
   loop: "{{ postgresql_vault_result | dict2items(value_name='password') }}"
   loop_control:
     label: "{{ item.key }}"
