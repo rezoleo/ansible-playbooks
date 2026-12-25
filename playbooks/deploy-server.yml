@@ -3,20 +3,50 @@
   hosts: all
   roles:
     - common
-    - monitoring # firewall will be installed alongside (dependency)
+    - firewall
+    - monitoring # note that firewall is a dependency
+    - ssh
+
+- name: Install ntp client
+  hosts: all:!ntp_server
+  roles:
     - role: ntp
       when: ansible_facts['virtualization_type'] != "lxc"
-    - ssh
-    # - podman
-    # - hestia
+
+- name: Install NTP server
+  hosts:
+    - ntp_server
+  roles:
+    - ntp_server
+
+- name: Install podman
+  hosts:
+    - podman_vm
+  roles:
+    - podman
+
+- name: Deploy Hestia
+  hosts: hestia
+  roles:
+    - hestia
 
 - name: Deploy DNS resolver
   hosts: dns_resolvers
+  vars:
+    keepalived_check_script: |
+        #!/bin/sh
+        dig @{{ ansible_host }} . NS > /dev/null 2>&1
   roles:
     - knot_resolver
+    - keepalived
 
 - name: Deploy UPS monitoring
   hosts: ups
   become: true
   roles:
     - nut
+
+- name: Deploy Lea5
+  hosts: lea5
+  roles:
+    - lea5
