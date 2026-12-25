@@ -1,3 +1,8 @@
+- name: Validate Garage buckets and keys configuration
+  ansible.builtin.set_fact:
+    garage_buckets: "{{ garage_buckets | garage_validate_buckets }}"
+    garage_keys: "{{ garage_keys | garage_validate_keys(garage_buckets) }}"
+
 - name: Retrieve Garage secrets from Vault
   community.hashi_vault.vault_kv2_get:
     path: "{{ garage_vault_path }}"
