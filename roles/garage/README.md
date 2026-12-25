@@ -17,3 +17,25 @@ This role uses two sources of truth:
 ## Poly
 
 Plus de détails sur le [poly](https://poly.rezoleo.fr/doku.php?id=private:services:s3).
+
+## Configuration example
+
+The buckets and keys config has to follow the following structure. It should be configured using the
+inventory repo.
+
+```yml
+garage_buckets:
+  - name: "nextcloud"
+    quotas:
+      maxObjects: null
+      maxSize: null
+
+garage_keys:
+  - name: "nextcloud"
+    buckets:
+      - name: "nextcloud"
+        access:
+          - read
+          - write
+          - owner
+```

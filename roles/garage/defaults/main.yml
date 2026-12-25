@@ -25,22 +25,3 @@ garage_admin_api_port: 3903
 # Version management
 # The version tag should be in the format vX.Y.Z
 garage_version: "v2.6.0"
-
-# TODO : use host_vars
-# Buckets and keys config (note that keys and buckets are not 1 to 1 related)
-# Example provided below of the expected structure:
-
-garage_buckets:
-  - name: "nextcloud"
-    quotas:
-      maxObjects: null
-      maxSize: null
-
-garage_keys:
-  - name: "nextcloud"
-    buckets:
-      - name: "nextcloud"
-        access:
-          - read
-          - write
-          - owner
