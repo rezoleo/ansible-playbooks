@@ -1,0 +1,218 @@
+---
+- name: Retrieve lea5 secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ lea5_vault_path }}"
+  register:
+    lea5_secrets: dict(_task.result.secret.keys() | zip(_task.result.secret.values() | map('register_secret')))
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Retrieve database secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ lea5_database_vault_path }}/{{ lea5_database_user }}@{{ lea5_database_host }}"
+  register:
+    lea5_database_password: _task.result.secret.password | register_secret
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Install Ruby build dependencies
+  ansible.builtin.apt:
+    name:
+      - git
+      - build-essential
+      - libpq-dev
+      - libyaml-dev
+      - libssl-dev
+      - libffi-dev
+      - zlib1g-dev
+    state: present
+  become: true
+
+- name: Create lea5 user
+  ansible.builtin.user:
+    name: lea5
+    system: true
+    shell: /usr/sbin/nologin
+  become: true
+
+- name: Create lea5 directory
+  ansible.builtin.file:
+    path: "{{ lea5_directory }}"
+    state: directory
+    owner: lea5
+    group: lea5
+    mode: "0755"
+  become: true
+
+- name: Install rbenv and ruby-build
+  ansible.builtin.git:
+    repo: "https://github.com/rbenv/{{ item.repo }}.git"
+    dest: "{{ lea5_rbenv_root }}{{ item.dest }}"
+    version: master
+  loop:
+    - repo: rbenv
+      dest: ""
+    - repo: ruby-build
+      dest: /plugins/ruby-build
+  loop_control:
+    label: "{{ item.repo }}"
+  become: true
+  become_user: lea5
+
+- name: Check out lea5
+  ansible.builtin.git:
+    repo: "{{ lea5_repository }}"
+    dest: "{{ lea5_directory }}"
+    version: "{{ lea5_version }}"
+  register:
+    lea5_revision: _task.result.after
+  become: true
+  become_user: lea5
+
+- name: Restrict access to storage files
+  ansible.builtin.file:
+    path: "{{ lea5_directory }}/storage"
+    state: directory
+    owner: lea5
+    group: lea5
+    mode: "0750"
+  become: true
+
+- name: Read the Ruby version
+  ansible.builtin.slurp:
+    src: "{{ lea5_directory }}/.ruby-version"
+  register:
+    lea5_ruby_version: _task.result.content | b64decode | trim
+  become: true
+
+- name: Install Ruby
+  ansible.builtin.command:
+    cmd: "{{ lea5_rbenv_root }}/bin/rbenv install {{ lea5_ruby_version }}"
+    creates: "{{ lea5_rbenv_root }}/versions/{{ lea5_ruby_version }}"
+  environment: "{{ lea5_command_environment }}"
+  notify: Restart lea5
+  become: true
+  become_user: lea5
+
+- name: Configure Bundler for production
+  ansible.builtin.command:
+    cmd: "bundle config set --local {{ item }}"
+    chdir: "{{ lea5_directory }}"
+  loop:
+    - deployment true
+    - without development:test
+  environment: "{{ lea5_command_environment }}"
+  changed_when: false
+  become: true
+  become_user: lea5
+
+- name: Install gems
+  ansible.builtin.command:
+    cmd: bundle install
+    chdir: "{{ lea5_directory }}"
+  environment: "{{ lea5_command_environment }}"
+  changed_when: "'Installing' in _task.result.stdout"
+  notify: Restart lea5
+  become: true
+  become_user: lea5
+
+- name: Create secrets directory
+  ansible.builtin.file:
+    path: /etc/lea5
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  become: true
+
+- name: Write secrets
+  ansible.builtin.template:
+    src: lea5.env.j2
+    dest: /etc/lea5/env
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart lea5
+  become: true
+
+- name: Migrate the database and build the assets
+  ansible.builtin.command:
+    cmd: "bin/rails {{ item }}"
+    chdir: "{{ lea5_directory }}"
+  loop:
+    - db:prepare
+    - assets:precompile
+  environment: "{{ lea5_command_environment | combine(lea5_environment) }}"
+  changed_when: "'migrating' in _task.result.stdout or 'Writing' in _task.result.stdout"
+  no_log: true
+  become: true
+  become_user: lea5
+
+- name: Install lea5 service
+  ansible.builtin.copy:
+    src: "{{ lea5_directory }}/lib/support/systemd/lea5.service"
+    dest: /etc/systemd/system/lea5.service
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart lea5
+  become: true
+
+- name: Enable lea5 service
+  ansible.builtin.systemd:
+    name: lea5
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+
+- name: Read the deployed revision
+  ansible.builtin.slurp:
+    src: "{{ lea5_directory }}/tmp/deployed_revision"
+  register:
+    lea5_deployed_revision: _task.result.content | default('') | b64decode | trim
+  failed_when: false
+  become: true
+
+- name: Restart lea5 on a new revision
+  ansible.builtin.debug:
+    msg: "{{ lea5_deployed_revision or 'nothing' }} -> {{ lea5_revision }}"
+  changed_when: lea5_revision != lea5_deployed_revision
+  notify: Restart lea5
+
+- name: Restart lea5 now if needed
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for lea5 to be ready
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ lea5_port }}/up"
+  until: _task.result.status == 200
+  retries: 30
+  delay: 2
+
+- name: Record the deployed revision
+  ansible.builtin.copy:
+    content: "{{ lea5_revision }}\n"
+    dest: "{{ lea5_directory }}/tmp/deployed_revision"
+    owner: lea5
+    group: lea5
+    mode: "0644"
+  become: true
+
+- name: Add firewall rules for lea5
+  ansible.builtin.import_role:
+    name: firewall
+    tasks_from: create_rule.yml
+  vars:
+    firewall_rules:
+      050-lea5:
+        - rule_name: "Allow traffic from Equestria to lea5"
+          chain: INPUT
+          protocol: tcp
+          source: "{{ rezoleo_reverse_proxy_address }}"
+          destination_port: "{{ lea5_port }}"
+          target: ACCEPT
