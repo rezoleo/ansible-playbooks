@@ -4,7 +4,7 @@
 # Redundancy config                       #
 ###########################################
 
-# How many copies of each block we want across our cluster (should be greater or equal to our node number)
+# Single-node deployment: replication_factor must be 1
 replication_factor = 1
 # Defines the read and write quorum, for one node, we keep it as "consistent"
 consistency_mode = "consistent"
@@ -21,10 +21,9 @@ metadata_snapshots_dir = "{{ garage_metadata_snapshot_directory }}"
 # Database config                         #
 ###########################################
 
-# Reduces the risk of metadata corruption because of catastrophic
-# failure on multi-nodes deployment if set to false. This mitigation
-# is not useful on single node deployment and would negatively impact performance
-metadata_fsync = false
+# On a single-node deployment (no replicas to recover from), enable metadata_fsync
+# to reduce the risk of metadata corruption on power loss or crash.
+metadata_fsync = true
 data_fsync = false
 disable_scrub = false
 use_local_tz = true
@@ -35,8 +34,7 @@ db_engine = "{{ garage_db_engine }}"
 block_size = "1M"
 block_ram_buffer_max = "256MiB"
 block_max_concurrent_reads = 16
-block_max_concurrent_writes_per_request =10
-lmdb_map_size = "1T"
+block_max_concurrent_writes_per_request = 10
 
 compression_level = 1
 
@@ -44,10 +42,9 @@ compression_level = 1
 # Network config                          #
 ###########################################
 
-# Secret key shared between all nodes of the cluster in order to
-# identify these nodes and allow them to communicate together
+# Secret key used to authenticate internal RPC traffic (required even in single-node)
 rpc_secret = "{{ garage_rpc_secret }}"
-rpc_bind_addr = "[::]:3901"
+rpc_bind_addr = "127.0.0.1:3901"
 rpc_public_addr = "127.0.0.1:3901"
 
 ###########################################
@@ -63,14 +60,14 @@ allow_punycode = false
 ###########################################
 
 [s3_api]
-api_bind_addr = "[::]:{{ garage_s3_port }}"
+api_bind_addr = "0.0.0.0:{{ garage_s3_port }}"
 s3_region = "{{ garage_s3_region }}"
 root_domain = ".{{ garage_domain }}"
 public_endpoint = "https://{{ garage_domain }}"
 public_endpoint_path_style = false
 
 [admin]
-api_bind_addr = "[::]:{{ garage_admin_api_port }}"
+api_bind_addr = "0.0.0.0:{{ garage_admin_api_port }}"
 metrics_token = "{{ garage_metrics_token }}"
 metrics_require_token = true
 admin_token = "{{ garage_admin_token }}"

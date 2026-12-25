@@ -1,5 +1,5 @@
 # Where Garage stores its metadata and data.
-# The idea of separate directories is to allow for metdata to be on faster storage than data.
+# The idea of separate directories is to allow for metadata to be on faster storage than data.
 
 # TODO : change those to match the real deployment on the Truenas' CT
 garage_metadata_directory: /opt/garage/metadata
@@ -28,7 +28,7 @@ garage_version: "v2.6.0"
 
 # TODO : use host_vars
 # Buckets and keys config (note that keys and buckets are not 1 to 1 related)
-# Exemple provided below of the expected structure :
+# Example provided below of the expected structure:
 
 garage_buckets:
   - name: "nextcloud"

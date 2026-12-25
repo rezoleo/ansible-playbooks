@@ -2,17 +2,17 @@
 
 ## About Garage
 
-Garage is an S3 provider developed by [deuxfleurs](https://garagehq.deuxfleurs.fr/), designed to be lightweight and higly resilient.
+Garage is an S3 provider developed by [deuxfleurs](https://garagehq.deuxfleurs.fr/), designed to be lightweight and highly resilient.
 
 Nextcloud is a [supported client](https://garagehq.deuxfleurs.fr/documentation/connect/apps/#nextcloud).
 
 ## About the role
 
-This role instals Garage, create the buckets, manage the keys using the API. It also handles minors update (tested from 2.5 to 2.6).
+This role installs Garage, creates the buckets, and manages the keys using the API. It also handles minor updates (tested from 2.5 to 2.6).
 
-This role uses two sources of truth :
+This role uses two sources of truth:
 - Vault for the key secrets
-- Garage for the creation of keys id
+- Garage for the creation of key IDs
 
 ## Poly
 

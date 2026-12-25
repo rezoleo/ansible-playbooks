@@ -16,7 +16,7 @@
     method: POST
     body:
       bucketId: "{{ garage_bucket_details.json.id }}"
-      accessKeyId: "{{ garage_key_details.json.accessKeyId }}"
+      accessKeyId: "{{ garage_key_id }}"
       permissions:
         read: "{{ 'read' in bucket.access }}"
         write: "{{ 'write' in bucket.access }}"
@@ -35,7 +35,7 @@
     method: POST
     body:
       bucketId: "{{ garage_bucket_details.json.id }}"
-      accessKeyId: "{{ garage_key_details.json.accessKeyId }}"
+      accessKeyId: "{{ garage_key_id }}"
       permissions:
         read: "{{ 'read' not in bucket.access }}"
         write: "{{ 'write' not in bucket.access }}"

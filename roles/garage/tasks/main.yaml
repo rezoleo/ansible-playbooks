@@ -4,9 +4,7 @@
   register:
     garage_rpc_secret: _task.result.secret.rpc_secret | register_secret
     garage_admin_token: _task.result.secret.admin_token | register_secret
-  run_once: true
   delegate_to: localhost
-  become: false
   no_log: true
 
 - name: Retrieve Garage metric secret from Vault
@@ -14,9 +12,7 @@
     path: "{{ garage_vault_metrics_path }}"
   register:
     garage_metrics_token: _task.result.secret.metrics_token | register_secret
-  run_once: true
   delegate_to: localhost
-  become: false
   no_log: true
 
 - name: Get version installed on the host
@@ -28,9 +24,16 @@
   failed_when: false
   check_mode: false
 
-- name: Install Garage
+- name: Prevent Garage downgrade
+  ansible.builtin.assert:
+    that: garage_installed_version is version(garage_version, '<=')
+    fail_msg: "Downgrading Garage from {{ garage_installed_version }} to {{ garage_version }} is not supported."
+  when: garage_installed_version is not none
+
+# On the first run, we just have to download Garage to the right location
+- name: Download Garage
   ansible.builtin.include_tasks:
-    file: install_garage.yaml
+    file: download_garage.yaml
   when: garage_installed_version is none
 
 - name: Update Garage
@@ -54,7 +57,6 @@
 - name: Create Garage keys
   ansible.builtin.include_tasks:
     file: create_key.yaml
-  run_once: true
   loop: "{{ garage_keys | default([]) }}"
   loop_control:
     loop_var: key
@@ -71,12 +73,12 @@
         - rule_name: "Allow traffic from Equestria to S3 port"
           chain: INPUT
           protocol: tcp
-          source: "{{ reverse_proxy_address }}"
+          source: "{{ rezoleo_reverse_proxy_address }}"
           destination_port: "{{ garage_s3_port }}"
-          target: rezoleo_reverse_proxy_address
-        - rule_name: "Allow traffic from Equestria to admin port"
+          target: ACCEPT
+        - rule_name: "Allow traffic from servers to admin port"
           chain: INPUT
           protocol: tcp
-          source: "{{ reverse_proxy_address }}"
+          source: "10.12.0.0/16" # TODO: use Sauron IP
           destination_port: "{{ garage_admin_api_port }}"
           target: ACCEPT
