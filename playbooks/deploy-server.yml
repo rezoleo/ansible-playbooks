@@ -30,6 +30,11 @@
   roles:
     - hestia
 
+- name: Deploy Nextcloud
+  hosts: nextcloud
+  roles:
+    - nextcloud
+
 - name: Deploy DNS resolver
   hosts: dns_resolvers
   vars:

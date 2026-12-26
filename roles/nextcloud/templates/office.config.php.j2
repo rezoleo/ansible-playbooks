@@ -1,0 +1,9 @@
+<?php
+// Official reference:
+// - https://docs.nextcloud.com/server/latest/admin_manual/office/euro-office/configuration.html
+$CONFIG = array (
+  'eurooffice' => array (
+    'DocumentServerUrl' => '{{ nextcloud_office_url }}',
+    'jwt_secret' => '{{ nextcloud_office_jwt_token }}',
+  ),
+);

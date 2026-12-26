@@ -1,0 +1,118 @@
+---
+# Adapted for Debian from:
+# https://github.com/nextcloud/ansible-collection-nextcloud-admin/blob/main/roles/install_nextcloud/defaults/main.yml
+#
+# The following secrets are fetched from Vault at runtime, see tasks/main.yml:
+# - db_password
+# - admin_username and admin_password
+# - smtp_password and smtp_mail_address
+# - object_key and object_secret
+# - jwt_token (Nextcloud Office)
+
+# Config
+nextcloud_host: nextcloud.rezoleo.fr
+nextcloud_vault_secret_path: services/nextcloud
+
+nextcloud_trusted_domain:
+  - "{{ nextcloud_host }}"
+nextcloud_trusted_proxies:
+  - "{{ rezoleo_reverse_proxy_address }}"
+
+nextcloud_instance_name: "{{ nextcloud_trusted_domain | first }}"
+nextcloud_webroot: "/opt/nextcloud"
+nextcloud_data_dir: "/var/ncdata"
+nextcloud_max_upload_size: 512m
+
+# Download
+nextcloud_version: "35.0.4"
+nextcloud_archive_url: "https://download.nextcloud.com/server/releases/nextcloud-{{ nextcloud_version }}.tar.bz2"
+nextcloud_archive_checksum_url: "{{ nextcloud_archive_url }}.sha256"
+
+# PHP config and extensions
+nextcloud_php_ver: "8.4"
+nextcloud_php_dir: "/etc/php/{{ nextcloud_php_ver }}"
+nextcloud_php_memory_limit: 512M
+
+# Redis
+nextcloud_redis_host: "/var/run/redis/redis.sock"
+nextcloud_redis_port: 0
+
+# Custom Nextcloud settings
+
+nextcloud_background_cron: true
+
+# https://docs.nextcloud.com/server/latest/admin_manual/configuration_server/config_sample_php_parameters.html
+nextcloud_config_settings:
+  default_phone_region: "FR"
+  overwriteprotocol: "https"
+  overwritehost: "{{ nextcloud_host }}"
+  overwrite.cli.url: "https://{{ nextcloud_trusted_domain | first }}"
+  memcache.local: '\OC\Memcache\APCu'
+  updater.release.channel: "production"
+  maintenance_window_start: 2
+  # disable default files
+  skeletondirectory: ""
+  # hide default login form (use /login?direct=1 before configuring OIDC manually)
+  auth.webauthn.enabled: false
+  hide_login_form: true
+  # for SSO to works (as the private ip is on a private range)
+  allow_local_remote_servers: true
+
+# Apps
+nextcloud_apps:
+  - user_oidc
+  - tasks
+  - calendar
+  - dav_push
+  - circles
+  - groupfolders
+  - eurooffice
+
+nextcloud_disable_apps:
+  - dashboard
+  - nextcloud_announcements
+  - activity
+  - photos
+  - weather_status
+  - user_ldap
+
+# Database
+nextcloud_db_name: nextcloud
+nextcloud_vault_db_path: databases/nextcloud@pg.rezoleo.fr
+nextcloud_db_backend: pgsql
+nextcloud_db_host: pg.rezoleo.fr
+nextcloud_db_admin: nextcloud
+
+# Smtp
+nextcloud_smtp_host: mail.rezoleo.fr
+nextcloud_smtp_port: 25
+nextcloud_smtp_secure: "" # "" (none), "ssl" or "tls"
+nextcloud_smtp_authtype: PLAIN
+
+# Garage S3
+nextcloud_vault_garage_path: buckets/nextcloud
+nextcloud_object_bucket: nextcloud
+# Garage's default region is garage
+nextcloud_object_region: garage
+# For Garage we must set it to true
+nextcloud_object_usepath_style: "true"
+# Garage does not support autocreate
+nextcloud_object_autocreate: "false"
+nextcloud_object_host: s3.rezoleo.fr
+# The buckets are behind a reverse proxy
+nextcloud_object_port: 443
+nextcloud_object_use_ssl: "true"
+
+# Nextcloud Office (Euro-Office)
+# https://docs.nextcloud.com/server/latest/admin_manual/office/euro-office/configuration.html
+nextcloud_office_vault_secret_path: services/nextcloud_office
+nextcloud_office_url: "https://office.rezoleo.fr/"
+
+# "Common settings" of the admin page, applied with `occ config:app:set eurooffice <key>`.
+nextcloud_office_app_settings:
+  # The default application for opening the format
+  defFormats: >-
+    {"docx":"true","docxf":"true","fodp":"true","fods":"true","fodt":"true","odg":"true","odp":"true","ods":"true",
+    "odt":"true","oform":"true","otp":"true","ots":"true","ott":"true","pptx":"true","vsdx":"true","xlsx":"true"}
+  # Open the file for editing (data might be lost when saving)
+  editFormats: '{"csv":"true","odp":"true","ods":"true","odt":"true","otp":"true","ots":"true","ott":"true","txt":"true"}'

@@ -1,0 +1,21 @@
+---
+# Adapted for Debian from:
+# https://github.com/nextcloud/ansible-collection-nextcloud-admin/blob/main/roles/install_nextcloud/handlers/main.yml
+
+- name: Restart http
+  ansible.builtin.service:
+    name: apache2
+    state: restarted
+  become: true
+
+- name: Reload http
+  ansible.builtin.service:
+    name: apache2
+    state: reloaded
+  become: true
+
+- name: Restart redis
+  ansible.builtin.service:
+    name: redis-server
+    state: restarted
+  become: true

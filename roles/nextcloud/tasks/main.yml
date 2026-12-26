@@ -1,0 +1,161 @@
+---
+# Adapted for Debian from:
+# https://github.com/nextcloud/ansible-collection-nextcloud-admin/blob/main/roles/install_nextcloud/tasks/main.yml
+# https://github.com/nextcloud/ansible-collection-nextcloud-admin/blob/main/roles/install_nextcloud/tasks/setup_env.yml
+
+- name: Retrieve Nextcloud secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ nextcloud_vault_secret_path }}"
+  register:
+    nextcloud_admin_username: _task.result.secret.admin_username | register_secret
+    nextcloud_admin_password: _task.result.secret.admin_password | register_secret
+    nextcloud_smtp_password: _task.result.secret.smtp_password | register_secret
+    nextcloud_smtp_mail_address: _task.result.secret.smtp_mail_address
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Retrieve Nextcloud office secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ nextcloud_office_vault_secret_path }}"
+  register:
+    nextcloud_office_jwt_token: _task.result.secret.jwt_token | register_secret
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Retrieve S3 secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ nextcloud_vault_garage_path }}"
+  register:
+    nextcloud_object_key: _task.result.secret.id | register_secret
+    nextcloud_object_secret: _task.result.secret.secret | register_secret
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Retrieve database secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ nextcloud_vault_db_path }}"
+  register:
+    nextcloud_db_password: _task.result.secret.nextcloud | register_secret
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Install base Debian prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - cron
+    state: present
+    update_cache: true
+  become: true
+
+- name: Ensure cron service is enabled and started
+  ansible.builtin.service:
+    name: cron
+    state: started
+    enabled: true
+  become: true
+
+- name: Install PHP packages
+  ansible.builtin.include_tasks:
+    file: php.yml
+
+- name: Install and configure Apache web server
+  ansible.builtin.include_tasks:
+    file: apache.yml
+
+- name: Configure Redis server
+  ansible.builtin.include_tasks:
+    file: redis.yml
+
+- name: Check if Nextcloud is already downloaded
+  ansible.builtin.stat:
+    path: "{{ nextcloud_webroot }}/index.php"
+  register: nextcloud_installed
+  become: true
+
+- name: Download Nextcloud
+  ansible.builtin.include_tasks:
+    file: nc_download.yml
+  when: not nextcloud_installed.stat.exists
+
+- name: Configure Nextcloud SMTP settings
+  ansible.builtin.template:
+    src: smtp.config.php.j2
+    dest: "{{ nextcloud_webroot }}/config/smtp.config.php"
+    owner: "www-data"
+    group: "www-data"
+    mode: "0640"
+  become: true
+  no_log: true
+
+# Placed before nc_install.yml so Nextcloud initializes directly with Garage S3 as primary storage
+- name: Configure Garage S3 primary object storage
+  ansible.builtin.template:
+    src: s3.config.php.j2
+    dest: "{{ nextcloud_webroot }}/config/s3.config.php"
+    owner: "www-data"
+    group: "www-data"
+    mode: "0640"
+  become: true
+  no_log: true
+
+- name: Configure Nextcloud custom and Redis settings
+  ansible.builtin.template:
+    src: custom.config.php.j2
+    dest: "{{ nextcloud_webroot }}/config/custom.config.php"
+    owner: "www-data"
+    group: "www-data"
+    mode: "0640"
+  become: true
+
+- name: Configure Nextcloud Office (Euro-Office) settings
+  ansible.builtin.template:
+    src: office.config.php.j2
+    dest: "{{ nextcloud_webroot }}/config/office.config.php"
+    owner: "www-data"
+    group: "www-data"
+    mode: "0640"
+  become: true
+  no_log: true
+
+- name: Check if Nextcloud config.php exists
+  ansible.builtin.stat:
+    path: "{{ nextcloud_webroot }}/config/config.php"
+  register: nextcloud_conf
+  become: true
+
+- name: Check if Nextcloud is installed
+  ansible.builtin.command:
+    cmd: "grep -q \"'installed' => true\" {{ nextcloud_webroot }}/config/config.php"
+  failed_when: false
+  changed_when: false
+  register: nextcloud_configured
+  when: nextcloud_conf.stat.exists
+  become: true
+
+- name: Run Nextcloud installation and configuration
+  ansible.builtin.include_tasks:
+    file: nc_install.yml
+
+- name: Manage Nextcloud apps
+  ansible.builtin.include_tasks:
+    file: nc_apps.yml
+  when: (nextcloud_apps | default([]) | length > 0) or (nextcloud_disable_apps | default([]) | length > 0)
+
+- name: Add firewall rules for Nextcloud
+  ansible.builtin.import_role:
+    name: firewall
+    tasks_from: create_rule.yml
+  vars:
+    firewall_rules:
+      050-nextcloud:
+        - rule_name: "Allow traffic from Equestria to port 80"
+          chain: INPUT
+          protocol: tcp
+          source: "{{ rezoleo_reverse_proxy_address }}"
+          destination_port: 80
+          target: ACCEPT

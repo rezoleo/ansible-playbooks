@@ -1,0 +1,84 @@
+---
+# See https://docs.nextcloud.com/server/latest/admin_manual/occ_command.html#apps-commands
+
+- name: List available apps in the Nextcloud instance
+  ansible.builtin.command:
+    cmd: "php {{ nextcloud_webroot }}/occ app:list --no-interaction --no-ansi --output=json"
+  become: true
+  become_user: "www-data"
+  changed_when: false
+  register: nextcloud_apps_list
+
+- name: Parse available apps JSON
+  ansible.builtin.set_fact:
+    nextcloud_available_apps: "{{ nextcloud_apps_list.stdout | from_json }}"
+
+- name: Install missing Nextcloud apps from the official app store
+  ansible.builtin.command:
+    cmd: "php {{ nextcloud_webroot }}/occ app:install {{ item }} --no-ansi --no-interaction"
+  loop: "{{ nextcloud_apps | default([]) }}"
+  when:
+    - item not in nextcloud_available_apps.enabled
+    - item not in nextcloud_available_apps.disabled
+  become: true
+  become_user: "www-data"
+  changed_when: true
+
+- name: Enable pre-installed disabled Nextcloud apps
+  ansible.builtin.command:
+    cmd: "php {{ nextcloud_webroot }}/occ app:enable {{ item }} --no-ansi --no-interaction"
+  loop: "{{ nextcloud_apps | default([]) }}"
+  when: item in nextcloud_available_apps.disabled
+  become: true
+  become_user: "www-data"
+  changed_when: true
+
+- name: Disable unwanted Nextcloud apps
+  ansible.builtin.command:
+    cmd: "php {{ nextcloud_webroot }}/occ app:disable {{ item }} --no-ansi --no-interaction"
+  loop: "{{ nextcloud_disable_apps | default([]) }}"
+  when: item in nextcloud_available_apps.enabled
+  become: true
+  become_user: "www-data"
+  changed_when: true
+
+- name: Get current Nextcloud Office app config values
+  ansible.builtin.command:
+    argv:
+      - php
+      - "{{ nextcloud_webroot }}/occ"
+      - --no-ansi
+      - --no-interaction
+      - config:app:get
+      - eurooffice
+      - "{{ item.key }}"
+  loop: "{{ nextcloud_office_app_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: "'eurooffice' in (nextcloud_apps | default([]))"
+  become: true
+  become_user: "www-data"
+  changed_when: false
+  failed_when: false
+  register: nextcloud_office_current_settings
+
+- name: Set Nextcloud Office app config values
+  ansible.builtin.command:
+    argv:
+      - php
+      - "{{ nextcloud_webroot }}/occ"
+      - --no-ansi
+      - --no-interaction
+      - config:app:set
+      - eurooffice
+      - "{{ item.item.key }}"
+      - "--value={{ item.item.value }}"
+  loop: "{{ nextcloud_office_current_settings.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  when:
+    - "'eurooffice' in (nextcloud_apps | default([]))"
+    - (item.rc | default(1)) != 0 or (item.stdout | default('') | trim) != (item.item.value | string | trim)
+  become: true
+  become_user: "www-data"
+  changed_when: true

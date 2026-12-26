@@ -13,6 +13,16 @@
   "pre-commit": {
     "enabled": true
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["roles/nextcloud/defaults/main.yml"],
+      "matchStrings": ["nextcloud_version: \"(?<currentValue>.*?)\""],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "nextcloud/server",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    }
+  ],
   "packageRules": [
     {
       "matchPackageNames": ["ansible-lint", "pre-commit", "ruff", "ty"],
