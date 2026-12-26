@@ -1,0 +1,70 @@
+---
+- name: Create Garage group
+  ansible.builtin.group:
+    name: "{{ garage_group }}"
+    state: present
+    system: true
+  become: true
+
+- name: Create Garage user
+  ansible.builtin.user:
+    name: "{{ garage_user }}"
+    group: "{{ garage_group }}"
+    shell: /usr/sbin/nologin
+    create_home: false
+    system: true
+    state: present
+  become: true
+
+- name: Create Garage directories
+  ansible.builtin.file:
+    state: directory
+    path: "{{ item }}"
+    mode: "0700"
+    owner: "{{ garage_user }}"
+    group: "{{ garage_group }}"
+  loop:
+    - "{{ garage_metadata_directory }}"
+    - "{{ garage_data_directory }}"
+    - "{{ garage_metadata_snapshot_directory }}"
+  become: true
+
+# We load the file where Garage expects it (it is also enforced in the service file)
+- name: Import Garage config
+  ansible.builtin.template:
+    src: garage.toml.j2
+    dest: /etc/garage.toml
+    owner: "{{ garage_user }}"
+    group: "{{ garage_group }}"
+    mode: "0600"
+  become: true
+  notify: Restart garage
+
+- name: Create Garage systemd service file
+  ansible.builtin.template:
+    src: garage.service.j2
+    dest: /etc/systemd/system/garage.service
+    mode: "0644"
+    owner: root
+    group: root
+  become: true
+  notify: Restart garage
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure Garage is started and enabled
+  ansible.builtin.systemd_service:
+    name: garage
+    state: started
+    enabled: true
+  become: true
+
+- name: Wait for Garage admin API to be available
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ garage_admin_api_port }}/health"
+    status_code: 200
+  register: garage_health
+  until: (garage_health.status | default(0)) == 200
+  retries: 30
+  delay: 2

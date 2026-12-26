@@ -49,7 +49,23 @@ A [GitHub Actions workflow](./.github/workflows/test.yml) is run on all push and
 
 ## How to create the inventory
 
-TODO: still useful?
+Clone the inventory repo alongside this one, you should get :
+```
+├── ansible-inventory
+└── ansible-playbooks
+```
+
+To run all playbooks against the inventory, run :
+
+```sh
+just inventory=../ansible-inventory/hosts.ini playbook-deploy-infra
+```
+
+Or add `--limit` to limit to just one role :
+
+```sh
+just inventory=../ansible-inventory/hosts.ini playbook-deploy-infra --limit garage
+```
 
 ## Helpful links
 

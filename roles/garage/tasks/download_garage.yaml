@@ -1,0 +1,11 @@
+- name: Download Garage
+  ansible.builtin.get_url:
+    url: "https://garagehq.deuxfleurs.fr/_releases/{{ garage_version }}/{{ garage_architecture }}-unknown-linux-musl/garage"
+    dest: "{{ garage_binary }}"
+    mode: "0755"
+    owner: root
+    group: root
+    force: true
+  notify: Restart garage
+  become: true
+  when: garage_installed_version != garage_version

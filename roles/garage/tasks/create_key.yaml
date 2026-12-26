@@ -1,0 +1,63 @@
+- name: Check if Garage key exists in Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ garage_vault_keys_path }}/{{ key.name }}"
+  register:
+    garage_key_vault_exists: (_task.result.secret.id | default('') | length > 0) and (_task.result.secret.secret | default('') | length > 0)
+    garage_key_vault_id: _task.result.secret.id | default('')
+  delegate_to: localhost
+  become: false
+  no_log: true
+  failed_when: >-
+    _task.result.failed | default(false) and not ((_task.result.msg | default('') | lower) is search('missing path'))
+
+- name: Check if Garage key exists in Garage
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ garage_admin_api_port }}/v2/GetKeyInfo?id={{ garage_key_vault_id }}"
+    headers:
+      Authorization: "Bearer {{ garage_admin_token }}"
+    status_code:
+      - 200
+      - 404
+  register: garage_key_info
+  when: garage_key_vault_exists
+
+- name: Create Garage key if doesn't exist
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ garage_admin_api_port }}/v2/CreateKey"
+    return_content: true
+    headers:
+      Authorization: "Bearer {{ garage_admin_token }}"
+      Content-Type: application/json
+    method: POST
+    body:
+      name: "{{ key.name }}"
+    body_format: json
+  register: garage_key_created
+  no_log: true
+  when: not garage_key_vault_exists or garage_key_info.status == 404
+
+- name: Save the newly create Garage key in Vault
+  community.hashi_vault.vault_kv2_write:
+    path: "{{ garage_vault_keys_path }}/{{ key.name }}"
+    data:
+      id: "{{ garage_key_created.json.accessKeyId }}"
+      secret: "{{ garage_key_created.json.secretAccessKey | register_secret }}"
+  delegate_to: localhost
+  no_log: true
+  when: not garage_key_vault_exists or garage_key_info.status == 404
+
+- name: Retrieve Garage key ID from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ garage_vault_keys_path }}/{{ key.name }}"
+  register:
+    garage_key_id: _task.result.secret.id
+  delegate_to: localhost
+  no_log: true
+
+- name: Allow access to buckets
+  ansible.builtin.include_tasks: grant_key_access.yaml
+  loop: "{{ key.buckets | default([]) }}"
+  loop_control:
+    label: "{{ bucket.name }}"
+    loop_var: bucket
+  when: key.buckets is defined and key.buckets | length > 0
