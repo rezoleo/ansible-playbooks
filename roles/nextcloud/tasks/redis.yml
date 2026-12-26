@@ -9,7 +9,6 @@
       - "php{{ nextcloud_php_ver }}-redis"
     state: present
   become: true
-  notify: Start redis
 
 - name: Add web server user to redis group
   ansible.builtin.user:
@@ -26,8 +25,15 @@
     line: "{{ item.line }}"
     state: present
   loop:
-    - { regexp: '^#?\s*port\s+', line: "port {{ nextcloud_redis_port }}" }
+    - { regexp: '^port\s+', line: "port {{ nextcloud_redis_port }}" }
     - { regexp: '^#?\s*unixsocket\s+', line: "unixsocket {{ nextcloud_redis_host }}" }
     - { regexp: '^#?\s*unixsocketperm\s+', line: "unixsocketperm 770" }
   become: true
   notify: Restart redis
+
+- name: Ensure Redis service is enabled and started
+  ansible.builtin.service:
+    name: redis-server
+    state: started
+    enabled: true
+  become: true

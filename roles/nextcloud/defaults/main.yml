@@ -2,11 +2,10 @@
 # Adapted for Debian from:
 # https://github.com/nextcloud/ansible-collection-nextcloud-admin/blob/main/roles/install_nextcloud/defaults/main.yml
 #
-# The following secrets are fetched from Vault at runtime, see tasks/main.yaml:
+# The following secrets are fetched from Vault at runtime, see tasks/main.yml:
 # - db_password
 # - admin_username and admin_password
 # - smtp_password and smtp_mail_address
-# - sso_id
 # - object_key and object_secret
 # - jwt_token (Nextcloud Office)
 
@@ -27,6 +26,7 @@ nextcloud_max_upload_size: 512m
 # Download
 nextcloud_version: "35.0.4"
 nextcloud_archive_url: "https://download.nextcloud.com/server/releases/nextcloud-{{ nextcloud_version }}.tar.bz2"
+nextcloud_archive_checksum_url: "{{ nextcloud_archive_url }}.sha256"
 
 # PHP config and extensions
 nextcloud_php_ver: "8.4"
@@ -52,7 +52,7 @@ nextcloud_config_settings:
   maintenance_window_start: 2
   # disable default files
   skeletondirectory: ""
-  # hide default login form
+  # hide default login form (use /login?direct=1 before configuring OIDC manually)
   auth.webauthn.enabled: false
   hide_login_form: true
   # for SSO to works (as the private ip is on a private range)
@@ -77,11 +77,11 @@ nextcloud_disable_apps:
   - user_ldap
 
 # Database
-nextcloud_db_name: nextcloud_test
+nextcloud_db_name: nextcloud
 nextcloud_vault_db_path: databases/nextcloud@pg.rezoleo.fr
 nextcloud_db_backend: pgsql
 nextcloud_db_host: pg.rezoleo.fr
-nextcloud_db_admin: nextcloud_test
+nextcloud_db_admin: nextcloud
 
 # Smtp
 nextcloud_smtp_host: mail.rezoleo.fr
@@ -105,8 +105,8 @@ nextcloud_object_use_ssl: "true"
 
 # Nextcloud Office (Euro-Office)
 # https://docs.nextcloud.com/server/latest/admin_manual/office/euro-office/configuration.html
-nextcloud_nextcloud_office_vault_secret_path: services/nextcloud_office
-nextcloud_nextcloud_office_url: "https://office.rezoleo.fr/"
+nextcloud_office_vault_secret_path: services/nextcloud_office
+nextcloud_office_url: "https://office.rezoleo.fr/"
 
 # "Common settings" of the admin page, applied with `occ config:app:set eurooffice <key>`.
 nextcloud_office_app_settings:

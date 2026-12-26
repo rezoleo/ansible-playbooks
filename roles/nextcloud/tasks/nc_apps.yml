@@ -42,11 +42,43 @@
   become_user: "www-data"
   changed_when: true
 
-- name: Set Nextcloud Office app config values
+- name: Get current Nextcloud Office app config values
   ansible.builtin.command:
-    cmd: "php {{ nextcloud_webroot }}/occ config:app:set eurooffice {{ item.key }} --value={{ item.value | quote }} --no-interaction --no-ansi"
+    argv:
+      - php
+      - "{{ nextcloud_webroot }}/occ"
+      - --no-ansi
+      - --no-interaction
+      - config:app:get
+      - eurooffice
+      - "{{ item.key }}"
   loop: "{{ nextcloud_office_app_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: "'eurooffice' in (nextcloud_apps | default([]))"
   become: true
   become_user: "www-data"
-  register: nextcloud_office_set
-  changed_when: "'unchanged' not in nextcloud_office_set.stdout"
+  changed_when: false
+  failed_when: false
+  register: nextcloud_office_current_settings
+
+- name: Set Nextcloud Office app config values
+  ansible.builtin.command:
+    argv:
+      - php
+      - "{{ nextcloud_webroot }}/occ"
+      - --no-ansi
+      - --no-interaction
+      - config:app:set
+      - eurooffice
+      - "{{ item.item.key }}"
+      - "--value={{ item.item.value }}"
+  loop: "{{ nextcloud_office_current_settings.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  when:
+    - "'eurooffice' in (nextcloud_apps | default([]))"
+    - (item.rc | default(1)) != 0 or (item.stdout | default('') | trim) != (item.item.value | string | trim)
+  become: true
+  become_user: "www-data"
+  changed_when: true

@@ -6,9 +6,7 @@
     name:
       - imagemagick
       - libmagickcore-*-extra
-      - smbclient
       - "php{{ nextcloud_php_ver }}-gd"
-      - "php{{ nextcloud_php_ver }}-ldap"
       - "php{{ nextcloud_php_ver }}-curl"
       - "php{{ nextcloud_php_ver }}-intl"
       - "php{{ nextcloud_php_ver }}-bz2"

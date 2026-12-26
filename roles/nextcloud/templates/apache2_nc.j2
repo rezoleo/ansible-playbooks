@@ -10,11 +10,13 @@
   ServerAlias {{ nextcloud_trusted_domain[index] }}
 {% endfor %}
   DocumentRoot {{ nextcloud_webroot }}
-{% set nextcloud_max_upload_size_in_bytes = nextcloud_max_upload_size | human_to_bytes %}
-{% if (nextcloud_max_upload_size_in_bytes | int) <= 2147483647 -%}
-  LimitRequestBody {{ nextcloud_max_upload_size_in_bytes }}
-{% endif -%}
+  LimitRequestBody {{ nextcloud_max_upload_size | human_to_bytes }}
   LimitRequestFieldSize 32768
+
+  RemoteIPHeader X-Forwarded-For
+{% for proxy in nextcloud_trusted_proxies %}
+  RemoteIPTrustedProxy {{ proxy }}
+{% endfor %}
 
   <Directory {{ nextcloud_webroot }}>
     Require all granted
@@ -30,5 +32,5 @@
   </Directory>
 
   ErrorLog ${APACHE_LOG_DIR}/nextcloud_error.log
-  CustomLog ${APACHE_LOG_DIR}/nextcloud_access.log combined
+  CustomLog ${APACHE_LOG_DIR}/nextcloud_access.log "%a %l %u %t \"%r\" %>s %O \"%{Referer}i\" \"%{User-Agent}i\""
 </VirtualHost>

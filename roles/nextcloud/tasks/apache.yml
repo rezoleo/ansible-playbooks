@@ -10,7 +10,6 @@
       - "libapache2-mod-php{{ nextcloud_php_ver }}"
     state: present
   become: true
-  notify: Start http
 
 - name: Enable APC for PHP CLI
   ansible.builtin.lineinfile:
@@ -52,6 +51,7 @@
     - dir
     - mime
     - setenvif
+    - remoteip
   become: true
   notify: Restart http
 
@@ -79,3 +79,10 @@
     state: absent
   become: true
   notify: Reload http
+
+- name: Ensure Apache2 service is enabled and started
+  ansible.builtin.service:
+    name: apache2
+    state: started
+    enabled: true
+  become: true

@@ -68,9 +68,31 @@
         job: "php -f {{ nextcloud_webroot }}/cron.php"
         cron_file: "nextcloud"
 
+    - name: Get current Nextcloud background job mode
+      ansible.builtin.command:
+        argv:
+          - php
+          - "{{ nextcloud_webroot }}/occ"
+          - --no-ansi
+          - --no-interaction
+          - config:app:get
+          - core
+          - backgroundjobs_mode
+      become: true
+      become_user: "www-data"
+      changed_when: false
+      failed_when: false
+      register: nextcloud_background_mode
+
     - name: Set background job mode to cron
       ansible.builtin.command:
-        cmd: "php {{ nextcloud_webroot }}/occ --no-ansi --no-interaction background:cron"
+        argv:
+          - php
+          - "{{ nextcloud_webroot }}/occ"
+          - --no-ansi
+          - --no-interaction
+          - background:cron
+      when: nextcloud_background_mode.rc != 0 or (nextcloud_background_mode.stdout | trim) != 'cron'
       become: true
       become_user: "www-data"
       changed_when: true

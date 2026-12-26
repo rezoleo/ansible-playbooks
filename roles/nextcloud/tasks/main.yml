@@ -7,19 +7,19 @@
   community.hashi_vault.vault_kv2_get:
     path: "{{ nextcloud_vault_secret_path }}"
   register:
-    nextcloud_admin_username: _task.result.secret.admin_username
-    nextcloud_admin_password: _task.result.secret.admin_password
-    nextcloud_smtp_password: _task.result.secret.smtp_password
+    nextcloud_admin_username: _task.result.secret.admin_username | register_secret
+    nextcloud_admin_password: _task.result.secret.admin_password | register_secret
+    nextcloud_smtp_password: _task.result.secret.smtp_password | register_secret
     nextcloud_smtp_mail_address: _task.result.secret.smtp_mail_address
-    nextcloud_oidc_client_id: _task.result.secret.sso_id
   run_once: true
   delegate_to: localhost
+  no_log: true
 
 - name: Retrieve Nextcloud office secrets from Vault
   community.hashi_vault.vault_kv2_get:
-    path: "{{ nextcloud_nextcloud_office_vault_secret_path }}"
+    path: "{{ nextcloud_office_vault_secret_path }}"
   register:
-    nextcloud_nextcloud_office_jwt_token: _task.result.secret.jwt_token | register_secret
+    nextcloud_office_jwt_token: _task.result.secret.jwt_token | register_secret
   run_once: true
   delegate_to: localhost
   no_log: true
@@ -28,18 +28,20 @@
   community.hashi_vault.vault_kv2_get:
     path: "{{ nextcloud_vault_garage_path }}"
   register:
-    nextcloud_object_key: _task.result.secret.id
-    nextcloud_object_secret: _task.result.secret.secret
+    nextcloud_object_key: _task.result.secret.id | register_secret
+    nextcloud_object_secret: _task.result.secret.secret | register_secret
   run_once: true
   delegate_to: localhost
+  no_log: true
 
 - name: Retrieve database secrets from Vault
   community.hashi_vault.vault_kv2_get:
     path: "{{ nextcloud_vault_db_path }}"
   register:
-    nextcloud_db_password: _task.result.secret.nextcloud
+    nextcloud_db_password: _task.result.secret.nextcloud | register_secret
   run_once: true
   delegate_to: localhost
+  no_log: true
 
 - name: Install base Debian prerequisites
   ansible.builtin.apt:
@@ -50,17 +52,24 @@
     update_cache: true
   become: true
 
+- name: Ensure cron service is enabled and started
+  ansible.builtin.service:
+    name: cron
+    state: started
+    enabled: true
+  become: true
+
 - name: Install PHP packages
   ansible.builtin.include_tasks:
-    file: php.yaml
+    file: php.yml
 
 - name: Install and configure Apache web server
   ansible.builtin.include_tasks:
-    file: apache.yaml
+    file: apache.yml
 
 - name: Configure Redis server
   ansible.builtin.include_tasks:
-    file: redis.yaml
+    file: redis.yml
 
 - name: Check if Nextcloud is already downloaded
   ansible.builtin.stat:
@@ -70,7 +79,7 @@
 
 - name: Download Nextcloud
   ansible.builtin.include_tasks:
-    file: nc_download.yaml
+    file: nc_download.yml
   when: not nextcloud_installed.stat.exists
 
 - name: Configure Nextcloud SMTP settings
@@ -83,7 +92,7 @@
   become: true
   no_log: true
 
-# Placed before nc_install.yaml so Nextcloud initializes directly with Garage S3 as primary storage
+# Placed before nc_install.yml so Nextcloud initializes directly with Garage S3 as primary storage
 - name: Configure Garage S3 primary object storage
   ansible.builtin.template:
     src: s3.config.php.j2
@@ -130,11 +139,11 @@
 
 - name: Run Nextcloud installation and configuration
   ansible.builtin.include_tasks:
-    file: nc_install.yaml
+    file: nc_install.yml
 
 - name: Manage Nextcloud apps
   ansible.builtin.include_tasks:
-    file: nc_apps.yaml
+    file: nc_apps.yml
   when: (nextcloud_apps | default([]) | length > 0) or (nextcloud_disable_apps | default([]) | length > 0)
 
 - name: Add firewall rules for Nextcloud
@@ -143,7 +152,7 @@
     tasks_from: create_rule.yml
   vars:
     firewall_rules:
-      050-equestria:
+      050-nextcloud:
         - rule_name: "Allow traffic from Equestria to port 80"
           chain: INPUT
           protocol: tcp
