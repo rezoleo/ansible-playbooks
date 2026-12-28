@@ -1,4 +1,14 @@
 ---
+- name: Retrieve Paheko secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    path: "{{ paheko_vault_root }}"
+  register:
+    paheko_sso_id: _task.result.secret.sso_id | register_secret
+    paheko_sso_secret: _task.result.secret.sso_secret | register_secret
+  run_once: true
+  delegate_to: localhost
+  no_log: true
+
 - name: Install Paheko
   ansible.builtin.import_tasks: install.yaml
 
