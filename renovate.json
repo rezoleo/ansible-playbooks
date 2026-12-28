@@ -13,6 +13,17 @@
   "pre-commit": {
     "enabled": true
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^roles/paheko/defaults/main\\.yaml$/"],
+      "matchStrings": ["paheko_version: (?<currentValue>\\S+)"],
+      "datasourceTemplate": "forgejo-tags",
+      "depNameTemplate": "paheko/paheko",
+      "registryUrlTemplate": "https://git.lacontrevoie.fr",
+      "versioningTemplate": "loose"
+    }
+  ],
   "packageRules": [
     {
       "matchPackageNames": ["ansible-lint", "pre-commit", "ruff", "ty"],

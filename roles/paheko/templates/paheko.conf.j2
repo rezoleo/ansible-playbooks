@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+<VirtualHost *:80>
+    DocumentRoot {{ paheko_directory }}/www
+
+    <Directory {{ paheko_directory }}/www>
+        AllowOverride All
+    </Directory>
+</VirtualHost>
