@@ -12,13 +12,15 @@ const ENABLE_UPGRADES = false;
 const OIDC_CLIENT_URL = 'https://sso.rezoleo.fr/';
 const OIDC_CLIENT_ID = '{{ paheko_sso_id }}';
 const OIDC_CLIENT_SECRET = '{{ paheko_sso_secret }}';
+// Doit rester à false pour permettre la création automatique des nouveaux membres via le callback
 const OIDC_CLIENT_MATCH_EMAIL = false;
 const OIDC_CLIENT_BUTTON = 'Se connecter avec Rézoléo';
 // Pas de permissions par défaut
 const OIDC_CLIENT_DEFAULT_PERMISSIONS = [];
 const OIDC_CLIENT_CALLBACK = '\Paheko\oidc_login_create';
 
-// The script used below is an official exemple, adapted for our needs
+// Adapté de la documentation officielle :
+// https://code.kd2.org/paheko/wiki?name=Configuration+SSO+et+LDAP
 use Paheko\Entities\Users\User;
 use Paheko\Users\Categories;
 use Paheko\Users\Users;
@@ -26,33 +28,24 @@ use stdClass;
 
 function oidc_login_create(stdClass $infos, User $user): ?User
 {
-	if (in_array('admin', (array) ($infos->groups ?? []), true)) {
-		// Accès membre du CA
-		$permissions = ['users' => 'admin', 'config' => 'admin', 'accounting' => 'admin', 'web' => 'admin', 'documents' => 'admin'];
+	// Pour un membre enregistré en base, Paheko déduit les permissions uniquement de sa catégorie
+	// ($user->setPermissions() ne persiste que pour les utilisateurs virtuels).
+	if (in_array('admin', $infos->groups ?? [], true)) {
+		$category_name = 'Administrateurs';
 	}
 	else {
-		// Membre normal, ne peut que voir ses propres infos
-		$permissions = [];
+		$category_name = 'Membres actifs';
 	}
 
-	$found = Users::getFromLogin($infos->email);
-
-	// Le membre existe déjà
-	if ($found) {
-		$found->setPermissions($permissions);
-		return $found;
-	}
-
-	// On cherche le numéro de la catégorie "Membres actifs"
 	$categories = Categories::listAssoc();
-	$id_category = array_search('Membres actifs', $categories, true);
+	$id_category = array_search($category_name, $categories, true);
 
-	if (!$id_category) {
-		throw new \LogicException('La catégorie n\'existe pas');
-	}
-
+	// Suppose que l'identifiant de connexion dans Paheko est bien l'adresse e-mail (défaut)
+	// et qu'il n'y a pas de fiches en doublon sur le même e-mail.
+	$user = Users::getFromLogin($infos->email) ?? $user;
+	$user->set('email', $infos->email);
 	$user->set('id_category', $id_category);
-	$user->setPermissions($permissions);
 	$user->save();
+
 	return $user;
 }
