@@ -50,3 +50,13 @@
   hosts: lea5
   roles:
     - lea5
+
+- name: Deploy mail server
+  hosts: mail
+  roles:
+    - stalwart
+
+- name: Relay local mail through the mail server
+  hosts: all:!mail
+  roles:
+    - mail_relay
